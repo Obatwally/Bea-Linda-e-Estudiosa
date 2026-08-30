@@ -1,0 +1,1911 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bea Linda e estudiosa — Protótipo 1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0E0D0E;
+    --paper: #19171A;
+    --surface: #201D20;
+    --ink: #F3F0EE;
+    --ink-soft: #B2ABA9;
+    --ink-dim: #79716E;
+    --wine: #6D0C2E;
+    --wine-bright: #9A1C42;
+    --wine-wash: rgba(109,12,46,0.22);
+    --white: #FFFFFF;
+    --line: rgba(255,255,255,0.09);
+    --radius: 14px;
+  }
+  *{ box-sizing: border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Inter', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+  .app{ max-width: 720px; margin: 0 auto; padding: 24px 16px 60px; }
+
+  .hd{ padding: 4px 4px 20px; }
+  .hd-eyebrow{
+    display:flex; align-items:center; gap:8px; margin-bottom:10px;
+    font-family:'IBM Plex Mono', monospace; font-size:10px; line-height:1;
+    letter-spacing:.12em; text-transform:uppercase; color:var(--ink-dim);
+  }
+  .hd-eyebrow .mark{
+    width:7px; height:7px; border-radius:50%; background:var(--wine-bright);
+    box-shadow:0 0 0 3px var(--wine-wash); flex-shrink:0;
+  }
+  .hd-eyebrow .name{
+    color:var(--white); font-weight:600; letter-spacing:.14em;
+  }
+  .hd-eyebrow .course{ color:var(--wine-bright); }
+  .hd-eyebrow .year{
+    margin-left:auto; padding:6px 8px 5px; border:1px solid var(--line);
+    border-radius:6px; color:var(--ink-soft); letter-spacing:.1em;
+    background:rgba(255,255,255,.02);
+  }
+  .hd-rule{
+    height:1px; background:linear-gradient(90deg,var(--wine-bright),rgba(255,255,255,.08) 42%,transparent);
+    margin:0 0 14px;
+  }
+  .hd h1{
+    font-family:'Fraunces', serif; font-weight:600; font-size:30px; line-height:1.15;
+    margin:0 0 6px; color: var(--white);
+  }
+  .hd p{ margin:0; font-size:14px; color: var(--ink-soft); }
+
+  .filters{ display:flex; gap:8px; margin-bottom:14px; }
+  .search-box{
+    flex:1; display:flex; align-items:center; gap:8px;
+    background: var(--paper); border:1px solid var(--line); border-radius:10px; padding:9px 12px;
+  }
+  .search-box svg{ width:15px; height:15px; color: var(--ink-dim); flex-shrink:0; }
+  .search-box input{ flex:1; background:none; border:none; color:var(--ink); font-size:14px; font-family:'Inter',sans-serif; }
+  .search-box input:focus{ outline:none; }
+  .search-box input::placeholder{ color: var(--ink-dim); }
+  .fav-toggle{
+    flex-shrink:0; display:flex; align-items:center; gap:6px;
+    background: var(--paper); border:1px solid var(--line); border-radius:10px;
+    padding: 0 12px; color: var(--ink-soft); font-size:12px; cursor:pointer;
+    font-family:'IBM Plex Mono', monospace;
+  }
+  .fav-toggle svg{ width:14px; height:14px; }
+  .fav-toggle.active{ background: var(--wine-wash); border-color: var(--wine-bright); color: var(--white); }
+  .fav-toggle:focus-visible, .search-box:focus-within{ outline: 2px solid var(--wine-bright); outline-offset:1px; }
+  .sort-toggle{ flex-shrink:0; background:var(--paper); border:1px solid var(--line); border-radius:10px; padding:0 10px; color:var(--ink-soft); font-size:11px; font-family:'IBM Plex Mono',monospace; min-width:88px; }
+  .sort-toggle:focus-visible{ outline:2px solid var(--wine-bright); outline-offset:1px; }
+  .summary-box{border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.018);margin:0 0 14px;overflow:hidden}
+  .summary-head{width:100%;border:0;background:transparent;color:var(--ink);padding:11px 12px;display:flex;align-items:center;gap:9px;text-align:left}
+  .summary-head svg{width:16px;height:16px;color:var(--wine-bright);flex-shrink:0}
+  .summary-head strong{font-size:12px;flex:1}
+  .summary-status{font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--ink-dim)}
+  .summary-chevron{color:var(--ink-dim);font-size:10px;transition:transform .15s}
+  .summary-box.open .summary-chevron{transform:rotate(90deg)}
+  .summary-body{display:none;padding:0 12px 12px}
+  .summary-box.open .summary-body{display:block}
+  .summary-editor-wrap{border:1px solid var(--line);border-radius:9px;background:var(--surface);overflow:hidden}
+  .summary-toolbar{display:flex;align-items:center;gap:4px;padding:7px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.018);overflow-x:auto}
+  .summary-toolbar button,.summary-toolbar select{height:29px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink-soft);font:10px 'IBM Plex Mono',monospace;padding:0 7px;cursor:pointer;flex:0 0 auto}
+  .summary-toolbar button:hover,.summary-toolbar select:hover{border-color:var(--wine-bright);color:var(--ink)}
+  .summary-toolbar button.active{background:var(--wine-wash);border-color:var(--wine-bright);color:var(--white)}
+  .summary-toolbar .toolbar-sep{width:1px;height:22px;background:var(--line);flex:0 0 auto;margin:0 2px}
+  .summary-editor{width:100%;min-height:145px;max-height:420px;overflow:auto;padding:11px 12px;background:var(--surface);color:var(--ink);font-family:Inter,sans-serif;font-size:13px;line-height:1.55;outline:none}
+  .summary-editor:empty::before{content:attr(data-placeholder);color:var(--ink-dim);pointer-events:none}
+  .summary-editor p{margin:0 0 .55em}
+  .summary-editor ul,.summary-editor ol{padding-left:22px;margin:.4em 0}
+  .summary-editor blockquote{margin:8px 0;padding:7px 10px;border-left:3px solid var(--wine-bright);background:var(--wine-wash);color:var(--ink-soft);border-radius:0 6px 6px 0}
+  .summary-editor .summary-note{margin:8px 0;padding:9px 10px;border:1px solid var(--wine-bright);border-radius:7px;background:var(--wine-wash);color:var(--ink);}
+  .summary-footer{display:flex;align-items:center;gap:8px;margin-top:8px}
+  .summary-save-status{flex:1;font-size:10px;color:var(--ink-dim)}
+  .summary-save{border:0;border-radius:7px;padding:8px 11px;background:var(--wine-bright);color:#fff;font-size:11px;font-weight:600}
+  .summary-save:hover{background:#b32450}
+  .subject-progress{ margin:-5px 0 14px; }
+  .subject-progress-row{ display:flex; justify-content:space-between; align-items:center; gap:8px; font-family:'IBM Plex Mono',monospace; font-size:9px; color:var(--ink-dim); text-transform:uppercase; letter-spacing:.04em; margin-bottom:5px; }
+  .subject-progress-row strong{ color:var(--ink-soft); font-weight:500; }
+  .progress-track{ height:4px; background:var(--bg); border-radius:99px; overflow:hidden; }
+  .progress-fill{ height:100%; width:0; background:var(--wine-bright); border-radius:99px; transition:width .2s ease; }
+  .module{ border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+  .module + .module{ margin-top:10px; }
+  .module-head{ width:100%; border:0; background:var(--paper); color:var(--ink-soft); padding:9px 11px; display:flex; align-items:center; gap:8px; text-align:left; cursor:pointer; font-family:'Inter',sans-serif; }
+  .module-head:hover{ background:var(--bg); color:var(--white); }
+  .module-arrow{ width:12px; color:var(--wine-bright); font-size:10px; transition:transform .15s ease; }
+  .module.open .module-arrow{ transform:rotate(90deg); }
+  .module-title{ flex:1; font-size:11px; font-weight:600; }
+  .module-count{ font-family:'IBM Plex Mono',monospace; font-size:9px; color:var(--ink-dim); }
+  .module-body{ display:none; padding:10px; background:var(--surface); }
+  .module.open .module-body{ display:block; }
+  .module-body .list{ margin:0; }
+
+  .tabs-wrap{ position:relative; margin:0 -16px 0; padding:0 16px; }
+  .tabs{ display:flex; gap:6px; overflow-x:auto; scroll-snap-type:x proximity; padding-bottom:2px; scrollbar-width:none; }
+  .tabs::-webkit-scrollbar{ display:none; }
+  .tab{
+    scroll-snap-align:start; flex:0 0 auto; position:relative; border:none; cursor:pointer;
+    background: var(--paper); color: var(--ink-dim);
+    font-family:'IBM Plex Mono', monospace; font-size:12px; letter-spacing:.03em;
+    padding: 10px 14px 12px; border-radius:10px 10px 0 0;
+    clip-path: polygon(6% 0, 94% 0, 100% 100%, 0% 100%);
+    transition: background .15s ease, color .15s ease, transform .15s ease;
+    display:flex; flex-direction:column; align-items:flex-start; gap:3px; min-width:84px;
+  }
+  .tab .tab-code{ font-weight:600; font-size:12px; }
+  .tab .tab-count{ font-size:10px; opacity:.7; }
+  .tab.active{
+    background: var(--surface); color: var(--white); transform: translateY(-2px);
+    box-shadow: 0 -2px 0 0 var(--wine-bright) inset;
+  }
+  .tab:focus-visible{ outline: 2px solid var(--wine-bright); outline-offset:2px; }
+
+  .card{
+    background: var(--surface); border-radius: 0 12px 12px 12px; padding: 20px 18px 18px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px -16px rgba(0,0,0,0.6);
+    border: 1px solid var(--line);
+  }
+  .card-head{
+    display:flex; align-items:flex-start; justify-content:space-between; gap:10px;
+    border-bottom:1px solid var(--line); padding-bottom:12px; margin-bottom:14px;
+  }
+  .card-head h2{ font-family:'Fraunces', serif; font-weight:600; font-size:18px; line-height:1.3; margin:0; color: var(--white); }
+  .clip-icon{ flex-shrink:0; width:26px; height:26px; color: var(--wine-bright); margin-top:2px; }
+
+  .add-toggle{
+    width:100%; display:flex; align-items:center; justify-content:center; gap:8px;
+    background: var(--wine); color:#fff; border:none; border-radius:10px; padding:12px;
+    font-family:'Inter',sans-serif; font-weight:600; font-size:14px; cursor:pointer; margin-bottom:16px;
+    transition: background .15s ease;
+  }
+  .add-toggle:hover{ background: var(--wine-bright); }
+  .add-toggle:focus-visible{ outline: 2px solid var(--white); outline-offset:2px; }
+  .add-toggle svg{ width:16px; height:16px; }
+
+  .add-form{ display:none; flex-direction:column; gap:10px; background: var(--paper); border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:18px; }
+  .add-form.open{ display:flex; }
+  .field label{ display:block; font-family:'IBM Plex Mono', monospace; font-size:10px; letter-spacing:.06em; text-transform:uppercase; color: var(--ink-dim); margin-bottom:4px; }
+  .field input, .field select, .field textarea{
+    width:100%; border:1px solid var(--line); border-radius:8px; padding:9px 10px;
+    font-family:'Inter',sans-serif; font-size:14px; color: var(--ink); background: var(--surface);
+  }
+  .field input[type="file"]{ padding: 8px 10px; font-size:13px; color: var(--ink-soft); }
+  .field textarea{ resize:vertical; min-height:50px; }
+  @media(max-width:560px){ .filters{ flex-wrap:wrap; } .search-box{ flex-basis:100%; } .fav-toggle,.sort-toggle{ height:38px; } .fav-toggle{ flex:1; } .sort-toggle{ flex:1; } }
+  .field input:focus, .field select:focus, .field textarea:focus{ outline: 2px solid var(--wine-bright); outline-offset:1px; }
+
+  .tipo-row, .origem-row{ display:flex; gap:8px; }
+  .tipo-row label, .origem-row label{
+    flex:1; display:flex; flex-direction:column; align-items:center; gap:4px;
+    border:1px solid var(--line); border-radius:8px; padding:8px 4px; cursor:pointer;
+    font-size:11px; color: var(--ink-soft); text-align:center; background: var(--surface);
+  }
+  .tipo-row input, .origem-row input{ display:none; }
+  .tipo-row label:has(input:checked), .origem-row label:has(input:checked){ border-color: var(--wine-bright); background: var(--wine-wash); color: var(--white); }
+  .origem-row{ display:none; }
+  .origem-row.show{ display:flex; }
+
+  .hint{ font-size:11px; color: var(--ink-dim); line-height:1.4; margin-top:-2px; }
+
+  .form-actions{ display:flex; gap:8px; margin-top:2px; }
+  .btn-primary, .btn-ghost{ border:none; border-radius:8px; padding:10px 14px; font-size:13px; font-weight:600; cursor:pointer; font-family:'Inter',sans-serif; }
+  .btn-primary{ background: var(--wine-bright); color:#fff; flex:1; }
+  .btn-primary:disabled{ opacity:.6; cursor:default; }
+  .btn-primary:hover{ background:#b32450; }
+  .btn-ghost{ background:transparent; color: var(--ink-soft); border:1px solid var(--line); }
+  .btn-ghost:hover{ background: var(--bg); }
+
+  .list{ display:flex; flex-direction:column; gap:10px; }
+  .item{ border:1px solid var(--line); border-radius:10px; padding:12px; display:flex; gap:10px; align-items:flex-start; animation: rise .25s ease; }
+  .item.is-done{ opacity: .55; }
+  @keyframes rise{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:none;} }
+  .item-icon{ flex-shrink:0; width:32px; height:32px; border-radius:8px; background: var(--wine-wash); color: var(--wine-bright); display:flex; align-items:center; justify-content:center; }
+  .item-icon svg{ width:16px; height:16px; }
+  .item-body{ flex:1; min-width:0; }
+  .item-title{ font-size:14px; font-weight:600; color: var(--white); text-decoration:none; display:block; word-break:break-word; background:none; border:none; text-align:left; padding:0; cursor:pointer; font-family:'Inter',sans-serif; }
+  .item-title:hover{ color: var(--wine-bright); }
+  .item.is-done .item-title{ text-decoration: line-through; color: var(--ink-soft); }
+  .item-nota{ font-size:12px; color: var(--ink-soft); margin-top:4px; line-height:1.4; }
+  .item-thumb{ margin-top:8px; width:100%; max-height:160px; object-fit:cover; border-radius:8px; border:1px solid var(--line); display:block; background: var(--bg); }
+  .item-tags{ display:flex; gap:6px; margin-top:6px; flex-wrap:wrap; }
+  .tag{ font-family:'IBM Plex Mono', monospace; font-size:9px; letter-spacing:.05em; text-transform:uppercase; color: var(--wine-bright); background: var(--wine-wash); border-radius:5px; padding:2px 6px; }
+  .item-actions{ flex-shrink:0; display:flex; flex-direction:column; align-items:flex-end; gap:8px; }
+  .icon-btn{ background:none; border:none; color: var(--ink-dim); cursor:pointer; padding:2px; display:flex; }
+  .icon-btn svg{ width:17px; height:17px; }
+  .icon-btn.fav.active{ color: #E8B84B; }
+  .icon-btn.done.active{ color: var(--wine-bright); }
+  .icon-btn:hover{ color: var(--white); }
+  .del-btn{ background:none; border:none; color: var(--ink-dim); cursor:pointer; font-family:'IBM Plex Mono', monospace; font-size:10px; padding:2px; }
+  .del-btn:hover{ color: var(--wine-bright); }
+  .edit-btn{ background:none; border:none; color: var(--ink-dim); cursor:pointer; font-family:'IBM Plex Mono', monospace; font-size:10px; padding:2px; margin-right:8px; }
+  .edit-btn:hover{ color: var(--ink); text-decoration:underline; }
+  .confirm-row{ display:flex; gap:6px; align-items:center; }
+  .confirm-row button{ font-family:'IBM Plex Mono', monospace; font-size:10px; border:none; border-radius:5px; padding:3px 6px; cursor:pointer; }
+  .confirm-yes{ background: var(--wine-bright); color:#fff; }
+  .confirm-no{ background: var(--paper); color: var(--ink-soft); }
+
+  .empty{ text-align:center; padding:34px 10px 20px; color: var(--ink-soft); }
+  .empty svg{ width:44px; height:44px; color: var(--ink-dim); margin-bottom:10px; }
+  .empty p{ font-size:13px; margin:0; line-height:1.5; }
+  .loading{ text-align:center; padding:30px 0; color: var(--ink-soft); font-size:13px; }
+
+  .save-error{
+    background: var(--wine-wash); border:1px solid var(--wine-bright); color: var(--ink);
+    border-radius:10px; padding:12px 14px; font-size:13px; line-height:1.4; margin-bottom:14px;
+    display:flex; flex-direction:column; gap:8px;
+  }
+  .save-error button{
+    align-self:flex-start; background: var(--wine-bright); color:#fff; border:none;
+    border-radius:7px; padding:7px 12px; font-size:12px; font-weight:600; cursor:pointer;
+  }
+
+/* ===== V4.1 — rotina semanal + resumos por aula ===== */
+.week-box{border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.018);margin:0 0 14px;overflow:hidden}
+.week-head{display:flex;align-items:center;gap:9px;padding:11px 12px}
+.week-head strong{font-size:12px;flex:1}
+.week-sub{font:9px 'IBM Plex Mono',monospace;color:var(--ink-dim)}
+.week-days{display:flex;gap:5px;padding:0 10px 10px;overflow-x:auto}
+.week-day{flex:0 0 auto;border:1px solid var(--line);background:transparent;color:var(--ink-soft);border-radius:7px;padding:7px 9px;text-align:center;min-width:58px}
+.week-day b{display:block;font:10px 'IBM Plex Mono',monospace;text-transform:uppercase}
+.week-day small{display:block;font-size:9px;margin-top:2px;color:var(--ink-dim)}
+.week-day.active{border-color:var(--wine-bright);background:var(--wine-wash);color:var(--white)}
+.week-today{padding:0 12px 12px}
+.week-subjects{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.week-subject{border:1px solid var(--line);background:var(--surface);color:var(--ink-soft);border-radius:7px;padding:7px 9px;font-size:10px;text-align:left}
+.week-subject:hover{border-color:var(--wine-bright);color:var(--white)}
+.week-config{display:none;border-top:1px solid var(--line);padding:11px 12px}
+.week-config.open{display:block}
+.week-config-day{padding:9px 0;border-top:1px solid var(--line)}
+.week-config-day:first-child{border-top:0}
+.week-config-day-title{font:10px 'IBM Plex Mono',monospace;color:var(--ink-soft);margin-bottom:6px;text-transform:uppercase}
+.week-checks{display:flex;flex-wrap:wrap;gap:5px}
+.week-check{display:flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:6px;padding:5px 7px;font-size:9px;color:var(--ink-dim)}
+.week-check:has(input:checked){border-color:var(--wine-bright);color:var(--white);background:var(--wine-wash)}
+.week-config-actions{display:flex;justify-content:flex-end;margin-top:8px}
+.week-config-toggle{border:0;background:transparent;color:var(--ink-dim);font:9px 'IBM Plex Mono',monospace;padding:2px 0}
+.week-day-open{cursor:pointer;display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left}
+.week-day-open:hover{color:var(--white);border-color:var(--wine-bright)}
+.week-day-arrow{font-size:11px;opacity:.55;transition:transform .18s ease,opacity .18s ease}
+.week-day-open:hover .week-day-arrow{opacity:1;transform:translate(2px,-1px)}
+.week-col.day-focus{outline:1px solid var(--wine-bright);outline-offset:-1px;border-radius:8px}
+
+
+.class-summaries{margin-top:10px;border-top:1px solid var(--line);padding-top:10px}
+.class-summaries-head{display:flex;align-items:center;gap:7px}
+.class-summaries-head strong{font-size:11px;flex:1}
+.class-summaries-count{font:9px 'IBM Plex Mono',monospace;color:var(--ink-dim)}
+.class-summary-form{display:none;margin-top:8px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.class-summary-form.open{display:block}
+.class-summary-grid{display:grid;grid-template-columns:115px 1fr;gap:7px}
+.class-summary-form input,.class-summary-form textarea{width:100%}
+.class-summary-form textarea{min-height:110px;resize:vertical}
+.class-summary-actions{display:flex;justify-content:flex-end;gap:6px;margin-top:7px}
+.class-summary-list{display:grid;gap:7px;margin-top:8px}
+.class-summary-card{border:1px solid var(--line);border-radius:8px;padding:9px;background:rgba(255,255,255,.012)}
+.class-summary-card-head{display:flex;align-items:center;gap:7px}
+.class-summary-date{font:9px 'IBM Plex Mono',monospace;color:var(--wine-bright);text-transform:uppercase}
+.class-summary-title{font-size:11px;font-weight:600;flex:1}
+.class-summary-text{font-size:11px;color:var(--ink-soft);line-height:1.5;margin-top:6px;white-space:pre-wrap}
+.class-summary-actions{display:flex;gap:5px;margin-top:7px}
+.class-summary-actions button{font:9px 'IBM Plex Mono',monospace;border:0;background:transparent;color:var(--ink-dim);padding:2px}
+.class-summary-actions button:hover{color:var(--wine-bright)}
+
+
+/* ===== V4.2 — grade semanal, calendário e projeto ===== */
+.input{width:100%;border:1px solid var(--line);border-radius:8px;padding:9px 10px;background:var(--surface);color:var(--ink);font:13px Inter,sans-serif}.input:focus{outline:2px solid var(--wine-bright);outline-offset:1px}
+.app-nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 16px;padding:5px;border:1px solid var(--line);border-radius:11px;background:var(--paper);position:sticky;top:8px;z-index:20;backdrop-filter:blur(10px)}
+.app-nav button{border:0;background:transparent;color:var(--ink-dim);border-radius:8px;padding:9px 5px;font:10px 'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.04em;cursor:pointer}
+.app-nav button.active{background:var(--surface);color:var(--white);box-shadow:inset 0 -2px 0 var(--wine-bright)}
+.app-view{display:none}.app-view.active{display:block}
+.view-title{display:flex;align-items:end;gap:8px;margin:4px 2px 12px}.view-title h2{font:600 22px 'Fraunces',serif;margin:0;color:var(--white)}.view-title span{font:9px 'IBM Plex Mono',monospace;color:var(--ink-dim);padding-bottom:3px}
+.week-full{border:1px solid var(--line);border-radius:14px;background:var(--surface);overflow:hidden}
+.week-full-head{display:flex;align-items:center;justify-content:space-between;padding:14px 14px 12px}
+.week-full-head strong{font:600 15px 'Fraunces',serif;color:var(--white);letter-spacing:.01em}
+.week-full-head button{-webkit-appearance:none;appearance:none;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--ink-soft);border-radius:8px;padding:7px 10px;font:9px 'IBM Plex Mono',monospace;letter-spacing:.03em;cursor:pointer;transition:border-color .15s,color .15s}
+.week-full-head button:hover{border-color:var(--wine-bright);color:var(--white)}
+.week-grid{display:grid;grid-template-columns:repeat(7,minmax(108px,1fr));gap:0;overflow-x:auto;border-top:1px solid var(--line);scroll-snap-type:x proximity}
+.week-col{min-width:108px;border-right:1px solid var(--line);min-height:210px;scroll-snap-align:start;background:rgba(255,255,255,.008)}.week-col:last-child{border-right:0}
+.week-col.today{background:linear-gradient(180deg,var(--wine-wash),rgba(109,12,46,.04) 65%)}
+.week-col-head{-webkit-appearance:none;appearance:none;width:100%;padding:10px 9px;border:0;border-bottom:1px solid var(--line);background:transparent;font:600 10px 'IBM Plex Mono',monospace;color:var(--ink-dim);text-transform:uppercase;letter-spacing:.05em;cursor:pointer;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:4px}
+.week-col-head span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.week-col.today .week-col-head{color:var(--wine-bright)}
+.week-day-open:hover{color:var(--white)}
+.week-day-arrow{font-size:11px;opacity:.5;flex-shrink:0;transition:transform .18s ease,opacity .18s ease}
+.week-day-open:hover .week-day-arrow{opacity:1;transform:translate(2px,-1px)}
+.week-col-body{padding:8px;display:grid;gap:7px}.week-class{-webkit-appearance:none;appearance:none;display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--paper);color:var(--ink-soft);border-radius:8px;padding:9px;font:11px Inter,sans-serif;line-height:1.35;cursor:pointer;transition:border-color .15s,color .15s,transform .1s}.week-class:hover{border-color:var(--wine-bright);color:var(--white);transform:translateY(-1px)}.week-col-body .muted{font-size:10px;color:var(--ink-dim);padding:8px 2px}
+.week-class .online{display:inline-block;font:8px 'IBM Plex Mono',monospace;color:var(--wine-bright);background:var(--wine-wash);border-radius:4px;padding:2px 5px;margin-top:5px;text-transform:uppercase;letter-spacing:.04em}
+.week-config-panel{display:none;padding:12px;border-top:1px solid var(--line);background:var(--paper)}.week-config-panel.open{display:block}.week-config-note{font-size:10px;color:var(--ink-dim);margin-bottom:8px}.week-config-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.week-config-grid .day-box{border:1px solid var(--line);border-radius:8px;padding:8px}.day-box h4{font:10px 'IBM Plex Mono',monospace;text-transform:uppercase;color:var(--ink-soft);margin:0 0 6px}.day-box label{display:flex;gap:5px;align-items:center;font-size:9px;color:var(--ink-dim);padding:3px 0}.week-config-save{margin-top:9px;display:flex;justify-content:flex-end}
+.calendar-card,.project-card{border:1px solid var(--line);border-radius:14px;background:var(--surface);overflow:hidden}.calendar-head{display:flex;align-items:center;justify-content:space-between;padding:14px 14px 12px}.calendar-head strong{font:600 19px 'Fraunces',serif;color:var(--white);text-transform:capitalize}.calendar-head .cal-nav{display:flex;gap:6px}.cal-nav button{-webkit-appearance:none;appearance:none;width:32px;height:32px;border:1px solid var(--line);border-radius:8px;background:rgba(255,255,255,.03);color:var(--ink-soft);cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;transition:border-color .15s,color .15s}.cal-nav button:hover{color:var(--white);border-color:var(--wine-bright)}
+.calendar-weekdays,.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr)}.calendar-weekdays{border-top:1px solid var(--line)}.calendar-weekdays div{text-align:center;padding:9px 2px;font:700 9px 'IBM Plex Mono',monospace;color:var(--ink-dim);text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid var(--line)}.cal-cell{-webkit-appearance:none;appearance:none;min-height:76px;border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;transition:background .15s}.cal-cell:nth-child(7n){border-right:0}.cal-cell:hover:not(.other){background:rgba(255,255,255,.035)}.cal-cell.other{opacity:.3}.cal-cell.has-events{background:rgba(255,255,255,.015)}.cal-num{font:600 11px 'IBM Plex Mono',monospace;color:var(--ink-soft);display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;border-radius:50%;padding:0 2px}.cal-cell.today{background:var(--wine-wash);box-shadow:inset 0 0 0 1.5px var(--wine-bright)}.cal-cell.today .cal-num{background:var(--wine-bright);color:var(--white);font-weight:700}.cal-events{display:grid;gap:3px;margin-top:5px}.cal-event{font-size:8px;line-height:1.3;padding:3px 5px;border-radius:5px;background:var(--paper);border-left:2px solid var(--wine-bright);color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.calendar-footer{padding:11px 14px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px}.event-legend{display:flex;gap:8px;flex-wrap:wrap}.legend{font:8px 'IBM Plex Mono',monospace;color:var(--ink-dim)}.legend b{color:var(--wine-bright)}
+.event-form{display:none;padding:12px;border-top:1px solid var(--line);background:var(--paper)}.event-form.open{display:block}.event-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.event-form input,.event-form select,.event-form textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:9px 10px;background:var(--surface);color:var(--ink);font:13px Inter,sans-serif}.event-form textarea{grid-column:1/-1;min-height:60px;resize:vertical}.event-form-actions{display:flex;gap:7px;justify-content:flex-end;margin-top:8px}
+.project-card{padding:16px}.project-intro{color:var(--ink-soft);font-size:12px;line-height:1.5;margin:0 0 14px}.project-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.project-section{border:1px solid var(--line);border-radius:9px;padding:11px;background:rgba(255,255,255,.012)}.project-section h3{font:10px 'IBM Plex Mono',monospace;text-transform:uppercase;color:var(--ink-dim);margin:0 0 8px}.project-section.full{grid-column:1/-1}.project-field{display:flex;gap:7px;align-items:flex-start;border:1px solid var(--line);border-radius:7px;padding:8px;margin-top:6px}.project-field input[type=checkbox]{margin-top:2px;accent-color:var(--wine-bright)}.project-field span{font-size:11px;color:var(--ink-soft);flex:1}.project-field.done span{text-decoration:line-through;opacity:.55}.project-add{display:flex;gap:6px;margin-top:7px}.project-add input{flex:1;border:1px solid var(--line);border-radius:7px;padding:8px;background:var(--surface);color:var(--ink);font-size:11px}.project-notes{width:100%;min-height:120px;resize:vertical;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);padding:10px;font:12px Inter,sans-serif}.project-actions{display:flex;justify-content:flex-end;margin-top:8px}.project-materials{display:grid;gap:6px}.project-material{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px;border:1px solid var(--line);border-radius:7px}.project-material span{font-size:10px;color:var(--ink-soft)}.project-material button{border:0;background:transparent;color:var(--ink-dim);font:9px 'IBM Plex Mono',monospace}
+.upcoming-box{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:11px;background:var(--surface)}.upcoming-box h3{font:10px 'IBM Plex Mono',monospace;text-transform:uppercase;color:var(--ink-dim);margin:0 0 8px}.upcoming-item{display:flex;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}.upcoming-item:first-of-type{border-top:0}.upcoming-date{font:9px 'IBM Plex Mono',monospace;color:var(--wine-bright);width:54px}.upcoming-name{font-size:11px;color:var(--ink-soft);flex:1}.upcoming-type{font:8px 'IBM Plex Mono',monospace;color:var(--ink-dim);text-transform:uppercase}
+@media(max-width:560px){.app-nav{grid-template-columns:repeat(4,1fr)}.app-nav button{font-size:8px;padding:8px 2px}.week-config-grid,.project-grid,.event-form-grid{grid-template-columns:1fr}.project-section.full{grid-column:auto}.calendar-cell{min-height:64px}.cal-cell{min-height:64px}.cal-event{font-size:7px}.week-grid{grid-template-columns:repeat(7,minmax(86px,1fr))}.week-col{min-width:86px}}
+
+
+/* ===== V4.4 — seletor de matérias repaginado ===== */
+.subjects-section{margin:0 0 14px}
+.subjects-toolbar{display:flex;align-items:end;justify-content:space-between;gap:10px;margin:0 2px 8px}
+.subjects-label{font:10px 'IBM Plex Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-dim)}
+.subjects-meta{font:9px 'IBM Plex Mono',monospace;color:var(--ink-dim)}
+.subjects-meta strong{color:var(--ink-soft);font-weight:500}
+.tabs-wrap{position:relative;margin:0 -16px;padding:0 16px 5px}
+.tabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(148px,1fr);grid-template-rows:1fr;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:1px 2px 6px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{scroll-snap-align:start;position:relative;min-width:148px;min-height:92px;border:1px solid var(--line);border-radius:12px;background:linear-gradient(145deg,var(--surface),var(--paper));color:var(--ink-soft);cursor:pointer;padding:11px 11px 10px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;gap:9px;overflow:hidden;transition:transform .16s ease,border-color .16s ease,background .16s ease,box-shadow .16s ease}
+.tab::before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:transparent;transition:background .16s ease}
+.tab::after{content:"";position:absolute;right:-18px;top:-22px;width:62px;height:62px;border-radius:50%;background:var(--wine-wash);opacity:.45;filter:blur(1px);pointer-events:none}
+.tab:hover{transform:translateY(-2px);border-color:rgba(154,28,66,.65);color:var(--white);box-shadow:0 8px 18px -15px rgba(0,0,0,.8)}
+.tab.active{transform:translateY(-2px);border-color:var(--wine-bright);background:linear-gradient(145deg,#261e22,var(--surface));color:var(--white);box-shadow:0 0 0 1px rgba(154,28,66,.12),0 10px 22px -17px rgba(154,28,66,.9)}
+.tab.active::before{background:var(--wine-bright)}
+.tab:focus-visible{outline:2px solid var(--wine-bright);outline-offset:2px}
+.tab-top{display:flex;align-items:center;justify-content:space-between;gap:8px;position:relative;z-index:1}
+.tab-code{font:600 12px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:var(--ink-soft)}
+.tab.active .tab-code{color:var(--white)}
+.tab-index{font:9px 'IBM Plex Mono',monospace;color:var(--ink-dim)}
+.tab-name{font:600 11px Inter,sans-serif;line-height:1.28;color:var(--ink);position:relative;z-index:1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:28px}
+.tab-bottom{position:relative;z-index:1;display:flex;align-items:center;gap:7px}
+.tab-count{font:9px 'IBM Plex Mono',monospace;color:var(--ink-dim);white-space:nowrap}
+.tab-progress{height:3px;flex:1;background:var(--bg);border-radius:99px;overflow:hidden;min-width:24px}
+.tab-progress-fill{height:100%;width:0;background:var(--wine-bright);border-radius:99px;transition:width .2s ease}
+.tab-progress-label{font:9px 'IBM Plex Mono',monospace;color:var(--ink-dim);min-width:26px;text-align:right}
+@media(max-width:560px){.tabs{grid-auto-columns:148px}.tab{min-width:148px}.subjects-toolbar{margin-bottom:7px}}
+
+.muted{ color:var(--ink-dim); font-size:11px; padding:10px 2px; }
+
+/* ---------- portão de login/convite ---------- */
+#authGate{ position:fixed; inset:0; background:var(--bg); z-index:200; display:flex; align-items:center; justify-content:center; padding:20px; }
+#authGate.hidden{ display:none; }
+.gate-card{ width:100%; max-width:380px; background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:24px 20px; }
+.gate-card h1{ font-family:'Fraunces',serif; font-weight:600; font-size:22px; margin:0 0 6px; color:var(--white); }
+.gate-card p.gate-sub{ font-size:13px; color:var(--ink-soft); margin:0 0 20px; }
+.gate-tabs{ display:flex; gap:6px; margin-bottom:16px; }
+.gate-tab{ flex:1; padding:8px; border-radius:8px; border:1px solid var(--line); background:var(--paper); color:var(--ink-soft); font-size:12px; font-weight:600; cursor:pointer; }
+.gate-tab.active{ background:var(--wine-wash); border-color:var(--wine-bright); color:var(--white); }
+.gate-field label{ display:block; font-family:'IBM Plex Mono',monospace; font-size:10px; text-transform:uppercase; letter-spacing:.06em; color:var(--ink-dim); margin-bottom:4px; }
+.gate-field input{ width:100%; border:1px solid var(--line); border-radius:8px; padding:10px; background:var(--paper); color:var(--ink); font-size:14px; margin-bottom:12px; }
+.gate-field input:focus{ outline:2px solid var(--wine-bright); }
+.gate-btn{ width:100%; background:var(--wine-bright); color:#fff; border:none; border-radius:9px; padding:12px; font-weight:600; font-size:14px; cursor:pointer; }
+.gate-btn:hover{ background:#b32450; }
+.gate-btn:disabled{ opacity:.6; }
+.gate-msg{ font-size:12px; margin-top:12px; line-height:1.5; }
+.gate-msg.err{ color:#e35d6a; }
+.gate-msg.ok{ color:#6dd18a; }
+.gate-invite{ margin-top:18px; padding-top:16px; border-top:1px solid var(--line); }
+.gate-invite label{ display:block; font-family:'IBM Plex Mono',monospace; font-size:10px; text-transform:uppercase; letter-spacing:.06em; color:var(--ink-dim); margin-bottom:4px; }
+.gate-loading{ text-align:center; color:var(--ink-soft); font-size:13px; }
+
+.app-toast{
+  position:fixed; left:50%; bottom:22px; transform:translate(-50%,12px);
+  background:var(--surface); border:1px solid var(--wine-bright); color:var(--white);
+  font-family:'Inter',sans-serif; font-size:13px; padding:10px 16px; border-radius:10px;
+  box-shadow:0 8px 24px -8px rgba(0,0,0,.6); opacity:0; pointer-events:none;
+  transition:opacity .2s ease, transform .2s ease; z-index:100; max-width:88%; text-align:center;
+}
+.app-toast.show{ opacity:1; transform:translate(-50%,0); }
+
+</style>
+</head>
+<body>
+
+<div id="authGate">
+  <div class="gate-card">
+    <h1>Bea Linda e Estudiosa</h1>
+    <p class="gate-sub">Entra com sua conta pra acessar.</p>
+
+    <div class="gate-tabs">
+      <button class="gate-tab active" id="gateTabLogin" type="button">Entrar</button>
+      <button class="gate-tab" id="gateTabCadastro" type="button">Criar conta</button>
+    </div>
+
+    <div class="gate-field">
+      <label for="gateEmail">E-mail</label>
+      <input id="gateEmail" type="email" autocomplete="email">
+    </div>
+    <div class="gate-field">
+      <label for="gateSenha">Senha</label>
+      <input id="gateSenha" type="password" autocomplete="current-password">
+    </div>
+    <button class="gate-btn" id="gateSubmit" type="button">Entrar</button>
+    <div class="gate-msg" id="gateMsg"></div>
+
+    <div class="gate-invite" id="gateInviteBox" style="display:none;">
+      <label for="gateInviteToken">Código de convite</label>
+      <input id="gateInviteToken" type="text" placeholder="cole aqui o código que você recebeu">
+      <button class="gate-btn" id="gateResgatar" type="button" style="margin-top:8px;">Resgatar convite</button>
+    </div>
+  </div>
+</div>
+
+<div class="app" id="mainApp" style="display:none;">
+
+
+  <div class="hd">
+    <div class="hd-eyebrow">
+      <span class="mark"></span>
+      <span class="name">Beatriz</span>
+      <span>·</span>
+      <span class="course">Fisioterapia</span>
+      <span>·</span>
+      <span>Uninove</span>
+      <span class="year">2026</span>
+    </div>
+    <div class="hd-rule"></div>
+    <h1>Bea Linda e estudiosa</h1>
+    <p>Seu caderno de estudos — aulas, PDFs e livros, organizados por matéria.</p>
+  </div>
+
+  <nav class="app-nav" id="appNav" aria-label="Navegação principal">
+    <button type="button" data-view="study" class="active">Matérias</button>
+    <button type="button" data-view="week">Semana</button>
+    <button type="button" data-view="calendar">Calendário</button>
+    <button type="button" data-view="project">Projeto</button>
+  </nav>
+
+  <main class="app-view active" id="studyView">
+  <section class="week-box" id="weekBox">
+    <div class="week-head">
+      <strong>Minha semana</strong>
+      <span class="week-sub" id="weekSubtitle">matérias de hoje</span>
+      <button class="week-config-toggle" id="weekConfigToggle" type="button">configurar</button>
+    </div>
+    <div class="week-days" id="weekDays"></div>
+    <div class="week-today" id="weekToday"></div>
+    <div class="week-config" id="weekConfig"></div>
+  </section>
+
+<div class="filters">
+    <div class="search-box">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
+      <input id="searchInput" type="text" placeholder="Buscar por título ou observação...">
+    </div>
+    <button class="fav-toggle" id="favToggle" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3 2.6 5.7 6.2.6-4.7 4.2 1.4 6.1L12 16.9 6.5 19.6 7.9 13.5 3.2 9.3l6.2-.6Z"/></svg>
+      favoritos
+    </button>
+    <select class="sort-toggle" id="sortSelect" aria-label="Ordenar materiais">
+      <option value="recent">recentes</option>
+      <option value="oldest">antigos</option>
+      <option value="az">A–Z</option>
+      <option value="za">Z–A</option>
+      <option value="pending">pendentes</option>
+      <option value="done">estudados</option>
+    </select>
+  </div>
+
+  <section class="subjects-section" aria-label="Matérias">
+    <div class="subjects-toolbar">
+      <span class="subjects-label">suas matérias</span>
+      <span class="subjects-meta"><strong id="subjectTotalCount">8</strong> matérias · deslize para ver</span>
+    </div>
+    <div class="tabs-wrap"><div class="tabs" id="tabs"></div></div>
+  </section>
+
+  <div class="card">
+    <div class="card-head">
+      <h2 id="subjectName">Carregando…</h2>
+      <svg class="clip-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 11V6a4 4 0 0 1 8 0v11a2.5 2.5 0 0 1-5 0V8"/></svg>
+    </div>
+
+    <div class="subject-progress">
+      <div class="subject-progress-row"><span>progresso da matéria</span><strong id="subjectPercent">0%</strong></div>
+      <div class="progress-track"><div class="progress-fill" id="subjectProgress"></div></div>
+    </div>
+
+    <section class="summary-box" id="summaryBox">
+      <button class="summary-head" id="summaryToggle" type="button" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 4h14v16H5z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+        <strong>Resumo da matéria</strong>
+        <span class="summary-status" id="summaryStatus">vazio</span>
+        <span class="summary-chevron">▶</span>
+      </button>
+      <div class="summary-body">
+        <div class="summary-editor-wrap">
+          <div class="summary-toolbar" id="summaryToolbar" aria-label="Ferramentas de formatação">
+            <button type="button" data-cmd="bold" title="Negrito"><b>B</b></button>
+            <button type="button" data-cmd="italic" title="Itálico"><i>I</i></button>
+            <button type="button" data-cmd="underline" title="Sublinhado"><u>U</u></button>
+            <button type="button" data-cmd="strikeThrough" title="Tachado"><s>S</s></button>
+            <span class="toolbar-sep"></span>
+            <button type="button" data-cmd="hiliteColor" data-value="#f2c94c" title="Grifar">🖍</button>
+            <button type="button" data-cmd="foreColor" data-value="#c2185b" title="Cor da letra">A</button>
+            <select id="summaryFont" title="Fonte" aria-label="Fonte">
+              <option value="Inter">Inter</option>
+              <option value="Arial">Arial</option>
+              <option value="Georgia">Georgia</option>
+              <option value="Verdana">Verdana</option>
+              <option value="'Courier New'">Courier</option>
+            </select>
+            <select id="summarySize" title="Tamanho" aria-label="Tamanho da letra">
+              <option value="2">Normal</option>
+              <option value="1">Pequeno</option>
+              <option value="3">Grande</option>
+              <option value="4">Muito grande</option>
+              <option value="5">Título</option>
+            </select>
+            <span class="toolbar-sep"></span>
+            <button type="button" data-cmd="justifyLeft" title="Alinhar à esquerda">≡</button>
+            <button type="button" data-cmd="justifyCenter" title="Centralizar">≡</button>
+            <button type="button" data-cmd="justifyRight" title="Alinhar à direita">≡</button>
+            <button type="button" data-cmd="insertUnorderedList" title="Lista com marcadores">• List</button>
+            <button type="button" data-cmd="insertOrderedList" title="Lista numerada">1. List</button>
+            <button type="button" data-cmd="formatBlock" data-value="blockquote" title="Citação">❝</button>
+            <button type="button" id="summaryNote" title="Adicionar nota">＋ Nota</button>
+            <span class="toolbar-sep"></span>
+            <button type="button" id="summaryClear" title="Limpar formatação">Limpar</button>
+          </div>
+          <div id="summaryText" class="summary-editor" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="Escreva aqui os pontos mais importantes desta matéria...&#10;&#10;Conceitos, dúvidas, coisas que caem na prova e tudo que você quiser deixar à mão."></div>
+        </div>
+        <div class="summary-footer">
+          <span class="summary-save-status" id="summarySaveStatus">Seu resumo fica salvo nesta matéria.</span>
+          <button class="summary-save" id="summarySave" type="button">Salvar resumo</button>
+        </div>
+      </div>
+
+      <div class="class-summaries">
+        <div class="class-summaries-head">
+          <strong>Resumos das aulas</strong>
+          <span class="class-summaries-count" id="classSummaryCount">0</span>
+          <button class="btn-ghost" id="newClassSummary" type="button">＋ novo</button>
+        </div>
+
+        <div class="class-summary-form" id="classSummaryForm">
+          <div class="class-summary-grid">
+            <input id="classSummaryDate" class="input" type="date">
+            <input id="classSummaryTitle" class="input" type="text" placeholder="Título da aula">
+          </div>
+          <textarea id="classSummaryText" class="input" placeholder="Escreva o que foi visto nesta aula..."></textarea>
+          <div class="class-summary-actions">
+            <button class="btn-ghost" id="cancelClassSummary" type="button">cancelar</button>
+            <button class="btn-primary" id="saveClassSummary" type="button">Salvar resumo</button>
+          </div>
+        </div>
+
+        <div class="class-summary-list" id="classSummaryList"></div>
+      </div>
+    </section>
+
+    <button class="add-toggle" id="addToggle" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+      Anexar material
+    </button>
+
+    <div class="add-form" id="addForm">
+      <div class="tipo-row" id="tipoRow">
+        <label>
+          <input type="radio" name="tipo" value="aula" checked>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg>
+          <span>Aula (PDF)</span>
+        </label>
+        <label>
+          <input type="radio" name="tipo" value="imagem">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 16l-5-5-4 4-3-3-5 5"/></svg>
+          <span>Imagem</span>
+        </label>
+        <label>
+          <input type="radio" name="tipo" value="livro">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5v15a2 2 0 0 0 2 2h13V4H7a3 3 0 0 0-3 3Z"/><path d="M4 5a3 3 0 0 1 3-3h12v4"/></svg>
+          <span>Livro / link</span>
+        </label>
+      </div>
+
+      <div class="origem-row" id="origemRow">
+        <label>
+          <input type="radio" name="origem" value="arquivo" checked>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M20 17v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2"/></svg>
+          <span>Enviar arquivo</span>
+        </label>
+        <label>
+          <input type="radio" name="origem" value="link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 17H7a5 5 0 0 1 0-10h2m6 10h2a5 5 0 0 0 0-10h-2M8 12h8"/></svg>
+          <span>Colar link</span>
+        </label>
+      </div>
+
+      <div class="field">
+        <label for="fTitulo">Título</label>
+        <input id="fTitulo" type="text" placeholder="Ex: Aula 3 — Anatomia do assoalho pélvico">
+      </div>
+
+      <div class="field">
+        <label for="fModulo">Módulo / assunto (opcional)</label>
+        <input id="fModulo" type="text" placeholder="Ex: Anatomia da gestação, parto, puericultura...">
+      </div>
+
+      <div class="field" id="fileField">
+        <label for="fFile" id="fileLabel">Arquivo</label>
+        <input id="fFile" type="file" accept="image/*">
+        <div class="hint" id="fileHint">Imagens são comprimidas automaticamente. Limite de ~45MB por arquivo.</div>
+      </div>
+
+      <div class="field" id="linkField" style="display:none;">
+        <label for="fLink">Link (Drive, PDF, imagem ou livro)</label>
+        <input id="fLink" type="url" placeholder="https://...">
+      </div>
+
+      <div class="field">
+        <label for="fNota">Observação (opcional)</label>
+        <textarea id="fNota" placeholder="Ex: cai bastante na prova, revisar antes"></textarea>
+      </div>
+      <div class="form-actions">
+        <button class="btn-primary" id="saveBtn" type="button">Salvar</button>
+        <button class="btn-ghost" id="cancelBtn" type="button">Cancelar</button>
+      </div>
+    </div>
+
+    <div id="listArea"><div class="loading">carregando materiais…</div></div>
+  </div>
+  </main>
+
+  <section class="app-view" id="weekView">
+    <div class="view-title"><h2>Minha semana</h2><span>grade de aulas</span></div>
+    <div class="week-full">
+      <div class="week-full-head"><strong id="weekFullTitle">Aulas da semana</strong><button type="button" id="weekFullConfig">configurar grade</button></div>
+      <div class="week-grid" id="weekFullGrid"></div>
+      <div class="week-config-panel" id="weekFullConfigPanel"></div>
+    </div>
+  </section>
+
+  <section class="app-view" id="calendarView">
+    <div class="view-title"><h2>Calendário</h2><span>provas e entregas</span></div>
+    <div class="calendar-card">
+      <div class="calendar-head"><strong id="calendarMonthTitle">Calendário</strong><div class="cal-nav"><button type="button" id="prevMonth" aria-label="Mês anterior">‹</button><button type="button" id="todayMonth" aria-label="Ir para hoje">•</button><button type="button" id="nextMonth" aria-label="Próximo mês">›</button></div></div>
+      <div class="calendar-weekdays"><div>dom</div><div>seg</div><div>ter</div><div>qua</div><div>qui</div><div>sex</div><div>sáb</div></div>
+      <div class="calendar-grid" id="calendarGrid"></div>
+      <div class="calendar-footer"><div class="event-legend"><span class="legend"><b>●</b> prova</span><span class="legend"><b>●</b> trabalho</span><span class="legend"><b>●</b> entrega</span><span class="legend"><b>●</b> outro</span></div><button class="btn-primary" id="newEventBtn" type="button" style="flex:0;padding:8px 11px">＋ evento</button></div>
+      <div class="event-form" id="eventForm">
+        <div class="event-form-grid">
+          <input id="eventDate" type="date">
+          <select id="eventType"><option value="prova">Prova</option><option value="trabalho">Trabalho</option><option value="entrega">Entrega</option><option value="outro">Outro</option></select>
+          <input id="eventTitle" placeholder="Ex: Prova de Anatomia">
+          <input id="eventTime" type="time">
+          <select id="eventSubject"><option value="">Sem matéria</option></select>
+          <textarea id="eventNote" placeholder="Observação (opcional)"></textarea>
+        </div>
+        <div class="event-form-actions"><button class="btn-ghost" id="cancelEvent" type="button">cancelar</button><button class="btn-primary" id="saveEvent" type="button" style="flex:0 0 auto">Salvar evento</button></div>
+      </div>
+    </div>
+    <div class="upcoming-box"><h3>Próximos eventos</h3><div id="upcomingEvents"></div></div>
+  </section>
+
+  <section class="app-view" id="projectView">
+    <div class="view-title"><h2>Projeto Extensionista</h2><span>acompanhamento</span></div>
+    <div class="project-card">
+      <p class="project-intro">Um espaço próprio para organizar o projeto, acompanhar etapas, anotar ideias e não perder a entrega.</p>
+      <div class="project-grid">
+        <div class="project-section"><h3>Informações</h3><input id="projectName" class="input" placeholder="Nome do projeto"><textarea id="projectDescription" class="project-notes" style="min-height:85px;margin-top:7px" placeholder="Objetivo, escola, tema, integrantes..."></textarea><div class="project-actions"><button class="btn-primary" id="saveProjectInfo" type="button" style="flex:0">Salvar</button></div></div>
+        <div class="project-section"><h3>Entrega principal</h3><div class="field"><label for="projectDeadline">Data da entrega</label><input id="projectDeadline" type="date"></div><div class="project-actions"><button class="btn-primary" id="createProjectEvent" type="button" style="flex:0">Adicionar ao calendário</button></div></div>
+        <div class="project-section full"><h3>Etapas / entregas</h3><div id="projectTasks"></div><div class="project-add"><input id="projectTaskInput" placeholder="Ex: Entregar apresentação final"><button class="btn-ghost" id="addProjectTask" type="button">＋ adicionar</button></div></div>
+        <div class="project-section full"><h3>Anotações</h3><textarea id="projectNotes" class="project-notes" placeholder="Ideias, pendências, informações da escola, observações..."></textarea><div class="project-actions"><button class="btn-primary" id="saveProjectNotes" type="button" style="flex:0">Salvar anotações</button></div></div>
+        <div class="project-section full"><h3>Materiais do projeto</h3><div class="project-materials" id="projectMaterials"></div><div class="hint" style="margin-top:8px">Os materiais da matéria “Projeto Extensionista” continuam disponíveis na aba de Matérias.</div></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+/* ============================================================
+   SUPABASE — conexão com o banco de dados real
+   ============================================================ */
+const SUPABASE_URL = 'https://netruhclcwkhnwpidigm.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_xN0-SsArl2OBupLQU_cLmg_TCyFLFfN';
+const WORKSPACE_ID = '4891cbd5-2715-4c57-b2a9-70c45283a43c';
+const STORAGE_BUCKET = 'materiais';
+let supabase = null;
+
+/* ---------- portão de login / convite ---------- */
+const authGate = document.getElementById('authGate');
+const mainApp = document.getElementById('mainApp');
+const gateTabLogin = document.getElementById('gateTabLogin');
+const gateTabCadastro = document.getElementById('gateTabCadastro');
+const gateEmail = document.getElementById('gateEmail');
+const gateSenha = document.getElementById('gateSenha');
+const gateSubmit = document.getElementById('gateSubmit');
+const gateMsg = document.getElementById('gateMsg');
+const gateInviteBox = document.getElementById('gateInviteBox');
+const gateInviteToken = document.getElementById('gateInviteToken');
+const gateResgatar = document.getElementById('gateResgatar');
+
+let gateMode = 'login'; // 'login' | 'cadastro'
+
+function setGateMsg(text, kind){
+  gateMsg.textContent = text || '';
+  gateMsg.className = 'gate-msg' + (kind ? ' ' + kind : '');
+}
+
+gateTabLogin.addEventListener('click', ()=>{
+  gateMode = 'login';
+  gateTabLogin.classList.add('active'); gateTabCadastro.classList.remove('active');
+  gateSubmit.textContent = 'Entrar';
+  setGateMsg('');
+});
+gateTabCadastro.addEventListener('click', ()=>{
+  gateMode = 'cadastro';
+  gateTabCadastro.classList.add('active'); gateTabLogin.classList.remove('active');
+  gateSubmit.textContent = 'Criar conta';
+  setGateMsg('');
+});
+
+async function checkMembership(){
+  const { data: sessionData } = await supabase.auth.getSession();
+  const user = sessionData?.session?.user;
+  if(!user) return false;
+  const { data, error } = await supabase
+    .from('memberships')
+    .select('workspace_id')
+    .eq('workspace_id', WORKSPACE_ID)
+    .eq('user_id', user.id)
+    .maybeSingle();
+  if(error){ console.error(error); return false; }
+  return !!data;
+}
+
+async function tryEnterApp(){
+  const isMember = await checkMembership();
+  if(isMember){
+    authGate.classList.add('hidden');
+    mainApp.style.display = '';
+    bootApp();
+    return true;
+  }
+  // logado mas sem acesso ainda — pede o convite
+  gateInviteBox.style.display = 'block';
+  const params = new URLSearchParams(window.location.search);
+  const urlToken = params.get('convite');
+  if(urlToken) gateInviteToken.value = urlToken;
+  setGateMsg('Login feito! Agora cola seu código de convite abaixo pra liberar o acesso.', 'ok');
+  return false;
+}
+
+gateSubmit.addEventListener('click', async ()=>{
+  const email = gateEmail.value.trim();
+  const password = gateSenha.value;
+  if(!email || !password){ setGateMsg('Preenche e-mail e senha.', 'err'); return; }
+  gateSubmit.disabled = true;
+  setGateMsg('');
+  try{
+    if(gateMode === 'cadastro'){
+      const { error } = await supabase.auth.signUp({ email, password });
+      if(error) throw error;
+    }else{
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if(error) throw error;
+    }
+    await tryEnterApp();
+  }catch(e){
+    setGateMsg(e.message === 'Invalid login credentials' ? 'E-mail ou senha incorretos.' : ('Erro: ' + e.message), 'err');
+  }finally{
+    gateSubmit.disabled = false;
+  }
+});
+
+gateResgatar.addEventListener('click', async ()=>{
+  const token = gateInviteToken.value.trim();
+  if(!token){ setGateMsg('Cola o código de convite primeiro.', 'err'); return; }
+  gateResgatar.disabled = true;
+  try{
+    const { error } = await supabase.rpc('redeem_invite', { p_token: token });
+    if(error) throw error;
+    setGateMsg('Convite aceito! Entrando...', 'ok');
+    await tryEnterApp();
+  }catch(e){
+    const map = {
+      invite_not_found: 'Esse código de convite não existe.',
+      invite_revoked: 'Esse convite foi revogado.',
+      invite_expired: 'Esse convite expirou.',
+      invite_exhausted: 'Esse convite já atingiu o limite de usos.',
+    };
+    setGateMsg(map[e.message] || ('Erro ao resgatar convite: ' + e.message), 'err');
+  }finally{
+    gateResgatar.disabled = false;
+  }
+});
+
+(async function startGate(){
+  const mod = await import('https://esm.sh/@supabase/supabase-js@2');
+  supabase = mod.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  const { data } = await supabase.auth.getSession();
+  if(data?.session){
+    await tryEnterApp();
+  }
+})();
+
+/* ============================================================
+   RESTANTE DO APP (só roda depois do login liberado — bootApp())
+   ============================================================ */
+const SUBJECTS = [
+  {slug:'anatomia-materno-infantil', code:'ANAT', name:'Anatomia e Fisiologia Materno-Infantil'},
+  {slug:'desenvolvimento-infantil', code:'DINF', name:'Desenvolvimento Infantil'},
+  {slug:'fisioterapia-oncologica', code:'ONCO', name:'Fisioterapia Oncológica'},
+  {slug:'integralizacao-materno-infantil', code:'INTG', name:'Integralização Fisioterapêutica Materno-Infantil'},
+  {slug:'projeto-extensionista', code:'EXT', name:'Projeto Extensionista em Saúde: Educação em Saúde na Escola'},
+  {slug:'recursos-terapeuticos', code:'RT', name:'Recursos Terapêuticos Materno-Infantil'},
+  {slug:'saude-da-mulher', code:'SMUL', name:'Saúde da Mulher'},
+  {slug:'saude-da-crianca', code:'SCRI', name:'Saúde da Criança'},
+];
+
+const ICONS = {
+  aula: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg>',
+  imagem: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 16l-5-5-4 4-3-3-5 5"/></svg>',
+  livro: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5v15a2 2 0 0 0 2 2h13V4H7a3 3 0 0 0-3 3Z"/><path d="M4 5a3 3 0 0 1 3-3h12v4"/></svg>'
+};
+const STAR_ICON = '<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1"><path d="m12 3 2.6 5.7 6.2.6-4.7 4.2 1.4 6.1L12 16.9 6.5 19.6l1.4-6.1L3.2 9.3l6.2-.6Z"/></svg>';
+const STAR_ICON_OUTLINE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3 2.6 5.7 6.2.6-4.7 4.2 1.4 6.1L12 16.9 6.5 19.6l1.4-6.1L3.2 9.3l6.2-.6Z"/></svg>';
+const CHECK_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>';
+const CHECK_ICON_EMPTY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/></svg>';
+
+const SAFE_LIMIT = 45 * 1024 * 1024; // ~45MB — o Supabase Storage aguenta bem mais que os 5MB de antes
+
+let currentSlug = SUBJECTS[0].slug;
+let counts = {};
+let subjectStats = {};
+let searchTerm = '';
+let onlyFavorites = false;
+let sortMode = 'recent';
+const moduleOpen = new Set();
+
+const tabsEl = document.getElementById('tabs');
+const subjectNameEl = document.getElementById('subjectName');
+const listArea = document.getElementById('listArea');
+const addToggle = document.getElementById('addToggle');
+const addForm = document.getElementById('addForm');
+const saveBtn = document.getElementById('saveBtn');
+const cancelBtn = document.getElementById('cancelBtn');
+const searchInput = document.getElementById('searchInput');
+const favToggle = document.getElementById('favToggle');
+const sortSelect = document.getElementById('sortSelect');
+const subjectPercentEl = document.getElementById('subjectPercent');
+const subjectProgressEl = document.getElementById('subjectProgress');
+const fModulo = document.getElementById('fModulo');
+const origemRow = document.getElementById('origemRow');
+const fileField = document.getElementById('fileField');
+const linkField = document.getElementById('linkField');
+const fFile = document.getElementById('fFile');
+const fLink = document.getElementById('fLink');
+const fileHint = document.getElementById('fileHint');
+const summaryBox = document.getElementById('summaryBox');
+const summaryToggle = document.getElementById('summaryToggle');
+const summaryText = document.getElementById('summaryText');
+const summaryToolbar = document.getElementById('summaryToolbar');
+const summaryFont = document.getElementById('summaryFont');
+const summarySize = document.getElementById('summarySize');
+const summaryNote = document.getElementById('summaryNote');
+const summaryClear = document.getElementById('summaryClear');
+const summarySave = document.getElementById('summarySave');
+const summaryStatus = document.getElementById('summaryStatus');
+const summarySaveStatus = document.getElementById('summarySaveStatus');
+
+/* ---------- storage helpers ----------
+   Etapa 2b: antes disso o app usava window.storage, que só existe dentro do
+   sandbox de artefatos do Claude — fora daqui (ex: publicado no Vercel) ele
+   simplesmente não existe, e tudo caía no fallback em memória (nada persistia
+   depois de fechar a aba). Agora storeGet/storeSet/storeDelete salvam numa
+   tabela genérica no Supabase (app_settings), do mesmo jeito que materials e
+   resumos já fazem. Isso resolve semana, calendário e projeto de uma vez,
+   porque tudo isso passa por getJSON/setJSON, que chamam essas funções. */
+const memoryFallback = new Map();
+let warnedNoSupabaseSettings = false;
+function warnNoSupabaseSettings(e){
+  if(!warnedNoSupabaseSettings){ console.warn('app_settings indisponível — usando memória temporária (não persiste).', e); warnedNoSupabaseSettings = true; }
+}
+async function storeGet(key){
+  try{
+    const { data, error } = await supabase.from('app_settings').select('value')
+      .eq('workspace_id', WORKSPACE_ID).eq('key', key).maybeSingle();
+    if(error) throw error;
+    return data ? data.value : null;
+  }catch(e){
+    warnNoSupabaseSettings(e);
+    return memoryFallback.has(key) ? memoryFallback.get(key) : null;
+  }
+}
+async function storeSet(key,value){
+  try{
+    const { error } = await supabase.from('app_settings').upsert(
+      { workspace_id: WORKSPACE_ID, key, value, updated_at: new Date().toISOString() },
+      { onConflict: 'workspace_id,key' }
+    );
+    if(error) throw error;
+    return true;
+  }catch(e){
+    warnNoSupabaseSettings(e);
+    memoryFallback.set(key,value); return true;
+  }
+}
+async function storeDelete(key){
+  try{
+    const { error } = await supabase.from('app_settings').delete()
+      .eq('workspace_id', WORKSPACE_ID).eq('key', key);
+    if(error) throw error;
+  }catch(e){
+    warnNoSupabaseSettings(e);
+    memoryFallback.delete(key);
+  }
+}
+async function getMaterials(slug){
+  try{
+    const { data, error } = await supabase.from('materials').select('*')
+      .eq('workspace_id', WORKSPACE_ID).eq('subject_slug', slug)
+      .order('created_at', { ascending:false });
+    if(error) throw error;
+    return (data||[]).map(r => ({
+      id: r.id, tipo: r.tipo, titulo: r.titulo, nota: r.nota || '',
+      modulo: r.modulo || '', favorito: r.favorito, estudado: r.estudado,
+      source: r.source, link: r.link || '', fileType: r.file_type || '',
+      criadoEm: r.created_at,
+    }));
+  }catch(e){ console.error(e); return []; }
+}
+async function setMaterials(slug, arr){
+  // "Sincroniza" a lista inteira: qualquer item removido do array vira delete,
+  // qualquer item presente vira upsert. Isso mantém compatível o resto do app,
+  // que sempre lê a lista inteira, edita em memória, e manda de volta.
+  try{
+    const { data: existing, error: exErr } = await supabase.from('materials')
+      .select('id').eq('workspace_id', WORKSPACE_ID).eq('subject_slug', slug);
+    if(exErr) throw exErr;
+    const newIds = arr.map(i => i.id);
+    const toDelete = (existing||[]).map(r=>r.id).filter(id => !newIds.includes(id));
+    if(toDelete.length){
+      const { error: delErr } = await supabase.from('materials').delete().in('id', toDelete);
+      if(delErr) throw delErr;
+    }
+    if(arr.length){
+      const rows = arr.map(item => ({
+        id: item.id, workspace_id: WORKSPACE_ID, subject_slug: slug,
+        tipo: item.tipo, titulo: item.titulo, nota: item.nota || null,
+        modulo: item.modulo || null, favorito: !!item.favorito, estudado: !!item.estudado,
+        source: item.source, link: item.source === 'link' ? (item.link || null) : null,
+        file_type: item.source === 'arquivo' ? (item.fileType || null) : null,
+        created_at: item.criadoEm || new Date().toISOString(),
+      }));
+      const { error: upErr } = await supabase.from('materials').upsert(rows, { onConflict:'id' });
+      if(upErr) throw upErr;
+    }
+    return true;
+  }catch(e){ console.error(e); return false; }
+}
+async function getResumo(slug){
+  try{
+    const { data, error } = await supabase.from('resumos').select('texto')
+      .eq('workspace_id', WORKSPACE_ID).eq('subject_slug', slug).maybeSingle();
+    if(error) throw error;
+    return data?.texto || '';
+  }catch(e){ console.error(e); return ''; }
+}
+async function setResumo(slug,text){
+  try{
+    const { error } = await supabase.from('resumos').upsert(
+      { workspace_id: WORKSPACE_ID, subject_slug: slug, texto: text, updated_at: new Date().toISOString() },
+      { onConflict: 'workspace_id,subject_slug' }
+    );
+    if(error) throw error;
+    return true;
+  }catch(e){ console.error(e); return false; }
+}
+function summaryHasContent(){
+  return !!summaryText.textContent.trim();
+}
+function summarySetContent(value){
+  const text=String(value || '');
+  if(/<\/?[a-z][\s\S]*>/i.test(text)) summaryText.innerHTML=text;
+  else summaryText.textContent=text;
+}
+async function loadResumo(){
+  const text=await getResumo(currentSlug);
+  summarySetContent(text);
+  summaryStatus.textContent=summaryHasContent()?'preenchido':'vazio';
+  summarySaveStatus.textContent=summaryHasContent()?'Resumo salvo.':'Seu resumo fica salvo nesta matéria.';
+}
+
+function blobToDataURL(blob){
+  return new Promise((resolve,reject)=>{
+    const r = new FileReader();
+    r.onload = () => resolve(r.result);
+    r.onerror = () => reject(r.error);
+    r.readAsDataURL(blob);
+  });
+}
+function withTimeout(promise, ms, label){
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => setTimeout(() => reject(new Error(`Tempo esgotado (${label})`)), ms))
+  ]);
+}
+let lastArquivoError = '';
+async function findArquivoPath(id){
+  const { data, error } = await withTimeout(
+    supabase.storage.from(STORAGE_BUCKET).list(WORKSPACE_ID, { search: String(id) }),
+    12000, 'listando arquivo'
+  );
+  if(error) throw error;
+  const match = (data||[]).find(f => f.name.startsWith(`${id}.`));
+  return match ? `${WORKSPACE_ID}/${match.name}` : null;
+}
+async function getArquivo(id){
+  lastArquivoError = '';
+  try{
+    const path = await findArquivoPath(id);
+    if(!path){ lastArquivoError = 'Arquivo não encontrado no Storage (pode não ter subido direito).'; return null; }
+    const { data, error } = await withTimeout(
+      supabase.storage.from(STORAGE_BUCKET).download(path),
+      15000, 'baixando arquivo'
+    );
+    if(error) throw error;
+    return await blobToDataURL(data);
+  }catch(e){ console.error(e); lastArquivoError = e.message || String(e); return null; }
+}
+async function setArquivo(id, dataUrl){
+  try{
+    const blob = dataURLtoBlob(dataUrl);
+    const ext = (blob.type.split('/')[1] || 'bin').split('+')[0];
+    const path = `${WORKSPACE_ID}/${id}.${ext}`;
+    const { error } = await withTimeout(
+      supabase.storage.from(STORAGE_BUCKET).upload(path, blob, { contentType: blob.type, upsert: true }),
+      20000, 'enviando arquivo'
+    );
+    if(error) throw error;
+    return true;
+  }catch(e){ console.error(e); return false; }
+}
+async function deleteArquivo(id){
+  try{
+    const path = await findArquivoPath(id);
+    if(path) await supabase.storage.from(STORAGE_BUCKET).remove([path]);
+  }catch(e){ console.error(e); }
+}
+async function loadCounts(){
+  const results=await Promise.all(SUBJECTS.map(async s=>[s.slug,await getMaterials(s.slug)]));
+  results.forEach(([slug,items])=>{
+    counts[slug]=items.length;
+    subjectStats[slug]={count:items.length,done:items.filter(i=>i.estudado).length};
+  });
+}
+
+/* ---------- file processing ---------- */
+function readFileAsDataURL(file){
+  return new Promise((resolve, reject)=>{
+    const r = new FileReader();
+    r.onload = () => resolve(r.result);
+    r.onerror = () => reject(r.error);
+    r.readAsDataURL(file);
+  });
+}
+function compressImage(file, maxDim=1600, quality=0.75){
+  return new Promise(async (resolve, reject)=>{
+    try{
+      const raw = await readFileAsDataURL(file);
+      const img = new Image();
+      img.onload = () => {
+        let {width, height} = img;
+        if(width > maxDim || height > maxDim){
+          if(width > height){ height = Math.round(height * maxDim / width); width = maxDim; }
+          else{ width = Math.round(width * maxDim / height); height = maxDim; }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = width; canvas.height = height;
+        canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.onerror = reject;
+      img.src = raw;
+    }catch(e){ reject(e); }
+  });
+}
+function dataURLtoBlob(dataUrl){
+  const [head, b64] = dataUrl.split(',');
+  const mime = head.match(/:(.*?);/)[1];
+  const bin = atob(b64);
+  const arr = new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) arr[i] = bin.charCodeAt(i);
+  return new Blob([arr], {type: mime});
+}
+
+/* ---------- toast ---------- */
+let toastTimer = null;
+function showToast(msg){
+  let el = document.getElementById('appToast');
+  if(!el){
+    el = document.createElement('div');
+    el.id = 'appToast';
+    el.className = 'app-toast';
+    document.body.appendChild(el);
+  }
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=> el.classList.remove('show'), 2600);
+}
+
+/* ---------- UI helpers ---------- */
+function escapeHTML(str){
+  const d = document.createElement('div');
+  d.textContent = str || '';
+  return d.innerHTML;
+}
+function showFormError(msg){
+  document.querySelectorAll('.save-error').forEach(el => el.remove());
+  const banner = document.createElement('div');
+  banner.className = 'save-error';
+  banner.textContent = msg;
+  addForm.appendChild(banner);
+}
+function clearFormError(){
+  document.querySelectorAll('.save-error').forEach(el => el.remove());
+}
+
+function updateTipoUI(){
+  const tipo = document.querySelector('input[name="tipo"]:checked').value;
+  if(tipo === 'livro'){
+    origemRow.classList.remove('show');
+    fileField.style.display = 'none';
+    linkField.style.display = 'block';
+  }else{
+    origemRow.classList.add('show');
+    const origem = document.querySelector('input[name="origem"]:checked')?.value || 'arquivo';
+    fFile.setAttribute('accept', tipo === 'imagem' ? 'image/*' : 'application/pdf,image/*');
+    fileHint.textContent = tipo === 'imagem'
+      ? 'Imagens são comprimidas automaticamente. Limite de ~45MB por arquivo.'
+      : 'PDFs muito grandes podem passar do limite de ~45MB — nesse caso, use "Colar link".';
+    fileField.style.display = origem === 'arquivo' ? 'block' : 'none';
+    linkField.style.display = origem === 'link' ? 'block' : 'none';
+  }
+}
+document.getElementById('tipoRow').addEventListener('change', updateTipoUI);
+origemRow.addEventListener('change', updateTipoUI);
+
+/* ---------- render ---------- */
+function renderTabs(){
+  const totalEl=document.getElementById('subjectTotalCount');
+  if(totalEl) totalEl.textContent=SUBJECTS.length;
+  tabsEl.innerHTML = SUBJECTS.map((s,index) => {
+    const st=subjectStats[s.slug]||{count:counts[s.slug]||0,done:0};
+    const count=st.count||0;
+    const pct=count?Math.round((st.done||0)/count*100):0;
+    const label=count===0?'nenhum material':`${count} material${count===1?'':'is'}`;
+    return `<button class="tab ${s.slug===currentSlug?'active':''}" data-slug="${s.slug}" type="button" aria-label="Abrir ${escapeHTML(s.name)}">
+      <div class="tab-top"><span class="tab-code">${escapeHTML(s.code)}</span><span class="tab-index">${String(index+1).padStart(2,'0')}</span></div>
+      <div class="tab-name">${escapeHTML(s.name)}</div>
+      <div class="tab-bottom"><span class="tab-count">${label}</span><span class="tab-progress"><span class="tab-progress-fill" style="width:${pct}%"></span></span><span class="tab-progress-label">${pct}%</span></div>
+    </button>`;
+  }).join('');
+  tabsEl.querySelectorAll('.tab').forEach(btn=>{
+    btn.addEventListener('click', ()=> switchSubject(btn.dataset.slug));
+  });
+  const active=tabsEl.querySelector('.tab.active');
+  if(active) active.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'});
+}
+
+function emptyStateHTML(hasFilter){
+  if(hasFilter){
+    return `<div class="empty">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
+      <p>Nada encontrado com esse filtro.<br>Tenta outra palavra ou tira o filtro de favoritos.</p>
+    </div>`;
+  }
+  return `<div class="empty">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 11V6a4 4 0 0 1 8 0v11a2.5 2.5 0 0 1-5 0V8"/></svg>
+    <p>Nenhum material aqui ainda.<br>Toque em "Anexar material" e comece pela primeira aula.</p>
+  </div>`;
+}
+
+function itemHTML(item, imagesMap){
+  const icon = ICONS[item.tipo] || ICONS.aula;
+  const source = item.source || 'link'; // itens antigos não tinham "source"
+  const isImg = item.tipo === 'imagem';
+  const thumbSrc = source === 'arquivo' ? imagesMap[item.id] : item.link;
+
+  let titleInner;
+  if(source === 'link'){
+    titleInner = `<a class="item-title" href="${item.link}" target="_blank" rel="noopener">${escapeHTML(item.titulo || 'Sem título')}</a>`;
+  }else{
+    titleInner = `<button class="item-title" data-action="abrir-arquivo" data-id="${item.id}">${escapeHTML(item.titulo || 'Sem título')} ↗</button>`;
+  }
+
+  return `
+    <div class="item ${item.estudado?'is-done':''}" data-id="${item.id}">
+      <div class="item-icon">${icon}</div>
+      <div class="item-body">
+        ${titleInner}
+        ${item.nota ? `<div class="item-nota">${escapeHTML(item.nota)}</div>` : ''}
+        ${isImg && thumbSrc ? `<img class="item-thumb" src="${thumbSrc}" alt="${escapeHTML(item.titulo||'')}" onerror="this.style.display='none'">` : ''}
+        <div class="item-tags">
+          ${item.modulo ? `<span class="tag">${escapeHTML(item.modulo)}</span>` : ''}
+          ${source === 'arquivo' ? `<span class="tag">arquivo</span>` : ''}
+          ${item.favorito ? `<span class="tag">favorito</span>` : ''}
+          ${item.estudado ? `<span class="tag">estudado</span>` : ''}
+        </div>
+      </div>
+      <div class="item-actions">
+        <button class="icon-btn fav ${item.favorito?'active':''}" data-action="fav" title="Favoritar">${item.favorito ? STAR_ICON : STAR_ICON_OUTLINE}</button>
+        <button class="icon-btn done ${item.estudado?'active':''}" data-action="done" title="Marcar como estudado">${item.estudado ? CHECK_ICON : CHECK_ICON_EMPTY}</button>
+        <button class="del-btn" data-action="ask-delete">excluir</button>
+      </div>
+    </div>`;
+}
+
+async function renderList(){
+  const subj = SUBJECTS.find(s=>s.slug===currentSlug);
+  subjectNameEl.textContent = subj.name;
+  listArea.innerHTML = '<div class="loading">carregando materiais…</div>';
+  let items = await getMaterials(currentSlug);
+  counts[currentSlug] = items.length;
+  subjectStats[currentSlug] = {count:items.length,done:items.filter(i=>i.estudado).length};
+  renderTabs();
+
+  const doneCount = items.filter(i => i.estudado).length;
+  const pct = items.length ? Math.round(doneCount / items.length * 100) : 0;
+  subjectPercentEl.textContent = `${pct}%`;
+  subjectProgressEl.style.width = `${pct}%`;
+
+  let filtered = items;
+  if(onlyFavorites) filtered = filtered.filter(i => i.favorito);
+  if(searchTerm.trim()){
+    const q = searchTerm.trim().toLowerCase();
+    filtered = filtered.filter(i =>
+      (i.titulo||'').toLowerCase().includes(q) ||
+      (i.nota||'').toLowerCase().includes(q) ||
+      (i.modulo||'').toLowerCase().includes(q)
+    );
+  }
+  filtered = [...filtered];
+  if(sortMode === 'oldest') filtered.sort((a,b)=>(a.criadoEm||'').localeCompare(b.criadoEm||''));
+  else if(sortMode === 'az') filtered.sort((a,b)=>(a.titulo||'').localeCompare(b.titulo||'','pt-BR'));
+  else if(sortMode === 'za') filtered.sort((a,b)=>(b.titulo||'').localeCompare(a.titulo||'','pt-BR'));
+  else if(sortMode === 'pending') filtered.sort((a,b)=>Number(a.estudado)-Number(b.estudado));
+  else if(sortMode === 'done') filtered.sort((a,b)=>Number(b.estudado)-Number(a.estudado));
+  else filtered.sort((a,b)=>(b.criadoEm||'').localeCompare(a.criadoEm||''));
+
+  if(items.length === 0){ listArea.innerHTML = emptyStateHTML(false); return; }
+  if(filtered.length === 0){ listArea.innerHTML = emptyStateHTML(true); return; }
+
+  const imagesMap = {};
+  const imgFileItems = filtered.filter(i => i.tipo === 'imagem' && i.source === 'arquivo');
+  await Promise.all(imgFileItems.map(async i => { imagesMap[i.id] = await getArquivo(i.id); }));
+
+  const groups = new Map();
+  filtered.forEach(item=>{
+    const key = (item.modulo || '').trim() || 'Materiais gerais';
+    if(!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(item);
+  });
+
+  const renderGroup = (name, arr) => {
+    const open = moduleOpen.has(name) || groups.size === 1;
+    return `<section class="module ${open?'open':''}" data-module="${escapeHTML(name)}">
+      <button class="module-head" type="button" data-action="toggle-module" aria-expanded="${open}">
+        <span class="module-arrow">▶</span><span class="module-title">${escapeHTML(name)}</span><span class="module-count">${arr.length} item${arr.length===1?'':'s'}</span>
+      </button>
+      <div class="module-body"><div class="list">${arr.map(i=>itemHTML(i, imagesMap)).join('')}</div></div>
+    </section>`;
+  };
+  listArea.innerHTML = [...groups.entries()].map(([name,arr])=>renderGroup(name,arr)).join('');
+
+  listArea.querySelectorAll('[data-action="toggle-module"]').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      const module = btn.closest('.module'), name = module.dataset.module;
+      const isOpen = module.classList.toggle('open');
+      btn.setAttribute('aria-expanded', isOpen);
+      if(isOpen) moduleOpen.add(name); else moduleOpen.delete(name);
+    });
+  });
+  listArea.querySelectorAll('[data-action="fav"]').forEach(btn=>{
+    btn.addEventListener('click', async (e)=>{
+      const id = e.target.closest('.item').dataset.id;
+      const arr = await getMaterials(currentSlug);
+      const it = arr.find(i => String(i.id) === String(id));
+      if(it){ it.favorito = !it.favorito; await setMaterials(currentSlug, arr); renderList(); }
+    });
+  });
+  listArea.querySelectorAll('[data-action="done"]').forEach(btn=>{
+    btn.addEventListener('click', async (e)=>{
+      const id = e.target.closest('.item').dataset.id;
+      const arr = await getMaterials(currentSlug);
+      const it = arr.find(i => String(i.id) === String(id));
+      if(it){ it.estudado = !it.estudado; it.estudadoEm = it.estudado ? new Date().toISOString() : null; await setMaterials(currentSlug, arr); renderList(); }
+    });
+  });
+  listArea.querySelectorAll('[data-action="abrir-arquivo"]').forEach(btn=>{
+    btn.addEventListener('click', async (e)=>{
+      const id = e.currentTarget.dataset.id;
+      const original = e.currentTarget.textContent;
+      e.currentTarget.textContent = 'abrindo...';
+      try{
+        const dataUrl = await getArquivo(id);
+        if(!dataUrl){ showFormError('Não consegui abrir esse arquivo. Detalhe: ' + (lastArquivoError || 'motivo desconhecido')); return; }
+        const blob = dataURLtoBlob(dataUrl);
+        const url = URL.createObjectURL(blob);
+        window.open(url, '_blank');
+        setTimeout(()=>URL.revokeObjectURL(url),60000);
+      }catch(err){
+        showFormError('Não consegui abrir esse arquivo. Detalhe: ' + (err.message || String(err)));
+      }finally{
+        e.currentTarget.textContent = original;
+      }
+    });
+  });
+  listArea.querySelectorAll('[data-action="ask-delete"]').forEach(btn=>{
+    btn.addEventListener('click', (e)=>{
+      const itemEl = e.target.closest('.item'), id = itemEl.dataset.id, actions = itemEl.querySelector('.item-actions');
+      actions.innerHTML = `<div class="confirm-row"><button class="confirm-yes" data-id="${id}">excluir</button><button class="confirm-no">cancelar</button></div>`;
+      actions.querySelector('.confirm-yes').addEventListener('click', ()=>deleteItem(id));
+      actions.querySelector('.confirm-no').addEventListener('click', renderList);
+    });
+  });
+}
+async function deleteItem(id){
+  const items = await getMaterials(currentSlug);
+  const item = items.find(i => String(i.id) === String(id));
+  const next = items.filter(i => String(i.id) !== String(id));
+  await setMaterials(currentSlug, next);
+  if(item && item.source === 'arquivo') deleteArquivo(id);
+  renderList();
+}
+
+async function switchSubject(slug){
+  currentSlug = slug;
+  addForm.classList.remove('open');
+  summaryBox.classList.remove('open');
+  summaryToggle.setAttribute('aria-expanded','false');
+  try{ await storeSet('ui:last-subject', slug); }catch(e){}
+  await loadResumo();
+  await renderList();
+  if(typeof renderClassSummaries === 'function') await renderClassSummaries();
+}
+
+summaryToggle.addEventListener('click',()=>{
+  const open=summaryBox.classList.toggle('open');
+  summaryToggle.setAttribute('aria-expanded',open);
+});
+function focusSummaryEditor(){
+  summaryText.focus();
+}
+summaryToolbar.addEventListener('mousedown',e=>{
+  if(e.target.closest('button')) e.preventDefault();
+});
+summaryToolbar.querySelectorAll('button[data-cmd]').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    focusSummaryEditor();
+    const cmd=btn.dataset.cmd;
+    const value=btn.dataset.value || null;
+    if(cmd==='hiliteColor'){
+      document.execCommand('hiliteColor',false,value);
+    }else if(cmd==='foreColor'){
+      document.execCommand('foreColor',false,value);
+    }else if(cmd==='formatBlock'){
+      document.execCommand(cmd,false,value);
+    }else{
+      document.execCommand(cmd,false,null);
+    }
+    summarySaveStatus.textContent='Alterações não salvas.';
+  });
+});
+summaryFont.addEventListener('change',()=>{
+  focusSummaryEditor();
+  document.execCommand('fontName',false,summaryFont.value);
+  summarySaveStatus.textContent='Alterações não salvas.';
+});
+summarySize.addEventListener('change',()=>{
+  focusSummaryEditor();
+  document.execCommand('fontSize',false,summarySize.value);
+  summarySaveStatus.textContent='Alterações não salvas.';
+});
+summaryNote.addEventListener('mousedown',e=>e.preventDefault());
+summaryNote.addEventListener('click',()=>{
+  focusSummaryEditor();
+  document.execCommand('insertHTML',false,'<div class="summary-note"><b>Nota:</b> escreva aqui.</div>');
+  summarySaveStatus.textContent='Alterações não salvas.';
+});
+summaryClear.addEventListener('mousedown',e=>e.preventDefault());
+summaryClear.addEventListener('click',()=>{
+  focusSummaryEditor();
+  document.execCommand('removeFormat',false,null);
+  document.execCommand('formatBlock',false,'div');
+  summarySaveStatus.textContent='Alterações não salvas.';
+});
+summarySave.addEventListener('click',async()=>{
+  summarySave.disabled=true;
+  summarySave.textContent='Salvando…';
+  const ok=await setResumo(currentSlug,summaryText.innerHTML);
+  summarySave.disabled=false;
+  summarySave.textContent='Salvar resumo';
+  if(ok){
+    summaryStatus.textContent=summaryHasContent()?'preenchido':'vazio';
+    summarySaveStatus.textContent='Resumo salvo agora.';
+    showToast('Resumo salvo!');
+  }else{
+    summarySaveStatus.textContent='Não foi possível salvar agora.';
+    showToast('Não consegui salvar o resumo.');
+  }
+});
+summaryText.addEventListener('input',()=>summarySaveStatus.textContent='Alterações não salvas.');
+
+/* ---------- form controls ---------- */
+addToggle.addEventListener('click', ()=> addForm.classList.toggle('open'));
+cancelBtn.addEventListener('click', ()=>{
+  addForm.classList.remove('open');
+  document.getElementById('fTitulo').value='';
+  fLink.value='';
+  fFile.value='';
+  document.getElementById('fNota').value='';
+  fModulo.value='';
+  clearFormError();
+});
+
+saveBtn.addEventListener('click', async ()=>{
+  clearFormError();
+  const tipo = document.querySelector('input[name="tipo"]:checked').value;
+  const origem = tipo === 'livro' ? 'link' : (document.querySelector('input[name="origem"]:checked')?.value || 'arquivo');
+  const titulo = document.getElementById('fTitulo').value.trim();
+  const nota = document.getElementById('fNota').value.trim();
+  const modulo = fModulo.value.trim();
+  const base = { id: Date.now(), tipo, titulo, nota, modulo, favorito:false, estudado:false, criadoEm: new Date().toISOString() };
+
+  if(origem === 'link'){
+    const link = fLink.value.trim();
+    if(!titulo || !link){ document.getElementById(!titulo ? 'fTitulo' : 'fLink').focus(); return; }
+    const item = { ...base, source:'link', link };
+    const items = await getMaterials(currentSlug);
+    items.unshift(item);
+    saveBtn.disabled = true; saveBtn.textContent = 'Salvando...';
+    const ok = await setMaterials(currentSlug, items);
+    saveBtn.disabled = false; saveBtn.textContent = 'Salvar';
+    if(!ok){ showFormError('Não deu pra salvar agora. Tenta de novo em alguns segundos.'); return; }
+    cancelBtn.click(); renderList();
+    return;
+  }
+
+  // origem === 'arquivo'
+  const file = fFile.files[0];
+  if(!titulo || !file){ document.getElementById(!titulo ? 'fTitulo' : 'fFile').focus(); return; }
+
+  saveBtn.disabled = true; saveBtn.textContent = 'Processando...';
+  try{
+    const dataUrl = tipo === 'imagem' ? await compressImage(file) : await readFileAsDataURL(file);
+    if(dataUrl.length > SAFE_LIMIT){
+      saveBtn.disabled = false; saveBtn.textContent = 'Salvar';
+      showFormError('Esse arquivo passou do limite de ~45MB. Tenta um arquivo menor ou use "Colar link" (ex: Google Drive).');
+      return;
+    }
+    saveBtn.textContent = 'Salvando...';
+    const fileOk = await setArquivo(base.id, dataUrl);
+    if(!fileOk){
+      saveBtn.disabled = false; saveBtn.textContent = 'Salvar';
+      showFormError('Não deu pra salvar o arquivo agora. Tenta de novo em alguns segundos.');
+      return;
+    }
+    const item = { ...base, source:'arquivo', fileType: file.type };
+    const items = await getMaterials(currentSlug);
+    items.unshift(item);
+    const indexOk = await setMaterials(currentSlug, items);
+    saveBtn.disabled = false; saveBtn.textContent = 'Salvar';
+    if(!indexOk){
+      await deleteArquivo(base.id);
+      showFormError('Não deu pra salvar agora. Tenta de novo em alguns segundos.');
+      return;
+    }
+    cancelBtn.click();
+    renderList();
+  }catch(e){
+    saveBtn.disabled = false; saveBtn.textContent = 'Salvar';
+    showFormError('Não consegui processar esse arquivo. Tenta outro arquivo ou use "Colar link".');
+  }
+});
+
+let searchDebounce;
+searchInput.addEventListener('input', (e)=>{
+  clearTimeout(searchDebounce);
+  searchDebounce = setTimeout(()=>{ searchTerm = e.target.value; renderList(); }, 150);
+});
+favToggle.addEventListener('click', ()=>{
+  onlyFavorites = !onlyFavorites;
+  favToggle.classList.toggle('active', onlyFavorites);
+  renderList();
+});
+sortSelect.addEventListener('change', ()=>{ sortMode = sortSelect.value; renderList(); });
+
+async function bootApp(){
+  try{
+    const last = await storeGet('ui:last-subject');
+    if(last && SUBJECTS.some(s=>s.slug===last)) currentSlug = last;
+  }catch(e){}
+  updateTipoUI();
+  await loadCounts();
+  renderTabs();
+  await loadResumo();
+  await renderList();
+  if(typeof renderClassSummaries === 'function') await renderClassSummaries();
+  // Etapa 2b fix: o widget "Minha semana" era montado uma vez só, na carga da
+  // página, antes do login — nesse momento o Supabase ainda não tava pronto,
+  // então ele ficava com o plano vazio pra sempre (clicar num dia não trocava
+  // nada embaixo). Recarregando aqui, já com o login concluído, ele pega a
+  // grade de verdade.
+  if(typeof window.ensureWeek === 'function'){
+    await window.ensureWeek();
+    if(typeof renderWeek === 'function') await renderWeek();
+  }
+}
+
+/* ===== V4.1 JS — rotina semanal + resumos por aula ===== */
+const weekDaysEl = document.getElementById('weekDays');
+const weekTodayEl = document.getElementById('weekToday');
+const weekSubtitleEl = document.getElementById('weekSubtitle');
+const weekConfigEl = document.getElementById('weekConfig');
+const weekConfigToggle = document.getElementById('weekConfigToggle');
+
+const classSummaryCount = document.getElementById('classSummaryCount');
+const classSummaryList = document.getElementById('classSummaryList');
+const classSummaryForm = document.getElementById('classSummaryForm');
+const classSummaryDate = document.getElementById('classSummaryDate');
+const classSummaryTitle = document.getElementById('classSummaryTitle');
+const classSummaryText = document.getElementById('classSummaryText');
+const newClassSummary = document.getElementById('newClassSummary');
+const cancelClassSummary = document.getElementById('cancelClassSummary');
+const saveClassSummary = document.getElementById('saveClassSummary');
+
+const WEEK_DAYS = [
+  {key:'1', short:'seg', name:'Segunda'},
+  {key:'2', short:'ter', name:'Terça'},
+  {key:'3', short:'qua', name:'Quarta'},
+  {key:'4', short:'qui', name:'Quinta'},
+  {key:'5', short:'sex', name:'Sexta'},
+  {key:'6', short:'sáb', name:'Sábado'},
+  {key:'0', short:'dom', name:'Domingo'}
+];
+let selectedWeekDay = String(new Date().getDay());
+let editingClassSummaryId = null;
+
+async function v41Get(key, fallback){
+  try{
+    const raw = await storeGet(key);
+    return raw ? JSON.parse(raw) : fallback;
+  }catch(e){ return fallback; }
+}
+async function v41Set(key, value){
+  try{ await storeSet(key, JSON.stringify(value)); return true; }
+  catch(e){ return false; }
+}
+function todayISO(){
+  const d = new Date();
+  const y=d.getFullYear(), m=String(d.getMonth()+1).padStart(2,'0'), day=String(d.getDate()).padStart(2,'0');
+  return `${y}-${m}-${day}`;
+}
+function prettyDate(iso){
+  if(!iso) return '';
+  const [y,m,d]=iso.split('-');
+  return `${d}/${m}/${y}`;
+}
+
+async function loadWeekPlan(){
+  return await v41Get('rotina:semana', {});
+}
+async function saveWeekPlan(plan){
+  return await v41Set('rotina:semana', plan);
+}
+
+async function renderWeek(){
+  const plan = await loadWeekPlan();
+  const today = String(new Date().getDay());
+
+  weekDaysEl.innerHTML = WEEK_DAYS.map(day=>{
+    const count=(plan[day.key]||[]).length;
+    return `<button class="week-day ${selectedWeekDay===day.key?'active':''}" data-weekday="${day.key}" type="button">
+      <b>${day.short}</b><small>${count} matéria${count===1?'':'s'}</small>
+    </button>`;
+  }).join('');
+
+  weekDaysEl.querySelectorAll('[data-weekday]').forEach(btn=>{
+    btn.addEventListener('click', async ()=>{
+      selectedWeekDay=btn.dataset.weekday;
+      const plan=await loadWeekPlan();
+      const subjects=plan[selectedWeekDay]||[];
+      // Se o dia possui uma única matéria, o toque no dia já abre a matéria.
+      // Com mais de uma, mostramos o dia e mantemos os cartões individuais para escolha.
+      if(subjects.length===1){
+        await switchSubject(subjects[0]);
+        renderWeek();
+        return;
+      }
+      renderWeek();
+    });
+  });
+
+  const day = WEEK_DAYS.find(d=>d.key===selectedWeekDay) || WEEK_DAYS[0];
+  const slugs = plan[selectedWeekDay] || [];
+  const isToday = selectedWeekDay===today;
+  weekSubtitleEl.textContent = isToday ? 'matérias de hoje' : day.name.toLowerCase();
+
+  if(!slugs.length){
+    weekTodayEl.innerHTML = `<div class="muted">${isToday?'Nenhuma matéria configurada para hoje.':'Nenhuma matéria configurada para este dia.'}</div>`;
+  }else{
+    weekTodayEl.innerHTML = `<div class="week-subjects">${slugs.map(slug=>{
+      const s=SUBJECTS.find(x=>x.slug===slug);
+      if(!s) return '';
+      return `<button class="week-subject" type="button" data-open-subject="${slug}">${escapeHTML(s.code)} · ${escapeHTML(s.name)}</button>`;
+    }).join('')}</div>`;
+    weekTodayEl.querySelectorAll('[data-open-subject]').forEach(btn=>{
+      btn.addEventListener('click',()=>switchSubject(btn.dataset.openSubject));
+    });
+  }
+
+  renderWeekConfig(plan);
+}
+
+function renderWeekConfig(plan){
+  weekConfigEl.innerHTML = WEEK_DAYS.map(day=>{
+    const selected = plan[day.key] || [];
+    return `<div class="week-config-day">
+      <div class="week-config-day-title">${day.name}</div>
+      <div class="week-checks">
+        ${SUBJECTS.map(s=>`<label class="week-check">
+          <input type="checkbox" data-week-check="${day.key}" data-slug="${s.slug}" ${selected.includes(s.slug)?'checked':''}>
+          ${escapeHTML(s.code)}
+        </label>`).join('')}
+      </div>
+    </div>`;
+  }).join('') + `<div class="week-config-actions"><button class="btn-primary" id="saveWeekPlan" type="button">Salvar semana</button></div>`;
+
+  document.getElementById('saveWeekPlan').addEventListener('click', async ()=>{
+    const next={};
+    WEEK_DAYS.forEach(day=>{
+      next[day.key]=[...weekConfigEl.querySelectorAll(`[data-week-check="${day.key}"]:checked`)].map(x=>x.dataset.slug);
+    });
+    await saveWeekPlan(next);
+    weekConfigEl.classList.remove('open');
+    weekConfigToggle.textContent='configurar';
+    showToast('Semana salva!');
+    renderWeek();
+  });
+}
+
+weekConfigToggle.addEventListener('click', ()=>{
+  const open=weekConfigEl.classList.toggle('open');
+  weekConfigToggle.textContent=open?'fechar':'configurar';
+});
+
+async function getClassSummaries(){
+  const arr=await v41Get(`resumos-aula:${currentSlug}`,[]);
+  return Array.isArray(arr)?arr:[];
+}
+async function setClassSummaries(arr){
+  return await v41Set(`resumos-aula:${currentSlug}`,arr);
+}
+
+function resetClassSummaryForm(){
+  editingClassSummaryId=null;
+  classSummaryDate.value=todayISO();
+  classSummaryTitle.value='';
+  classSummaryText.value='';
+  classSummaryForm.classList.remove('open');
+  saveClassSummary.textContent='Salvar resumo';
+}
+
+async function renderClassSummaries(){
+  const arr=(await getClassSummaries()).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  classSummaryCount.textContent=arr.length;
+  if(!arr.length){
+    classSummaryList.innerHTML='<div class="muted">Nenhum resumo de aula salvo nesta matéria.</div>';
+    return;
+  }
+  classSummaryList.innerHTML=arr.map(item=>`
+    <article class="class-summary-card">
+      <div class="class-summary-card-head">
+        <span class="class-summary-date">${prettyDate(item.date)}</span>
+        <span class="class-summary-title">${escapeHTML(item.title||'Aula')}</span>
+      </div>
+      <div class="class-summary-text">${escapeHTML(item.text||'')}</div>
+      <div class="class-summary-actions">
+        <button type="button" data-edit-summary="${item.id}">editar</button>
+        <button type="button" data-delete-summary="${item.id}">excluir</button>
+      </div>
+    </article>`).join('');
+
+  classSummaryList.querySelectorAll('[data-edit-summary]').forEach(btn=>{
+    btn.addEventListener('click',async()=>{
+      const item=(await getClassSummaries()).find(x=>String(x.id)===String(btn.dataset.editSummary));
+      if(!item)return;
+      editingClassSummaryId=item.id;
+      classSummaryDate.value=item.date||todayISO();
+      classSummaryTitle.value=item.title||'';
+      classSummaryText.value=item.text||'';
+      classSummaryForm.classList.add('open');
+      classSummaryTitle.focus();
+    });
+  });
+
+  classSummaryList.querySelectorAll('[data-delete-summary]').forEach(btn=>{
+    btn.addEventListener('click',async()=>{
+      const ok=confirm('Excluir este resumo da aula?');
+      if(!ok)return;
+      const next=(await getClassSummaries()).filter(x=>String(x.id)!==String(btn.dataset.deleteSummary));
+      await setClassSummaries(next);
+      renderClassSummaries();
+    });
+  });
+}
+
+newClassSummary.addEventListener('click',()=>{
+  resetClassSummaryForm();
+  classSummaryForm.classList.add('open');
+  classSummaryDate.focus();
+});
+cancelClassSummary.addEventListener('click',resetClassSummaryForm);
+saveClassSummary.addEventListener('click',async()=>{
+  const date=classSummaryDate.value||todayISO();
+  const title=classSummaryTitle.value.trim()||'Aula';
+  const text=classSummaryText.value.trim();
+  if(!text){classSummaryText.focus();return;}
+  const arr=await getClassSummaries();
+  if(editingClassSummaryId){
+    const item=arr.find(x=>String(x.id)===String(editingClassSummaryId));
+    if(item) Object.assign(item,{date,title,text,atualizadoEm:new Date().toISOString()});
+  }else{
+    arr.push({id:Date.now(),date,title,text,criadoEm:new Date().toISOString()});
+  }
+  saveClassSummary.disabled=true;
+  saveClassSummary.textContent='Salvando...';
+  const ok=await setClassSummaries(arr);
+  saveClassSummary.disabled=false;
+  saveClassSummary.textContent='Salvar resumo';
+  if(ok){
+    resetClassSummaryForm();
+    await renderClassSummaries();
+    showToast('Resumo da aula salvo!');
+  }else{
+    showToast('Não consegui salvar o resumo.');
+  }
+});
+
+/* A semana e os resumos de aula agora só recarregam ao trocar de matéria (switchSubject)
+   ou nas próprias ações de cada seção — evitando resetar edições em andamento. */
+
+
+
+/* ===== V4.2 controller ===== */
+(function(){
+  const nav=document.getElementById('appNav');
+  const views={study:document.getElementById('studyView'),week:document.getElementById('weekView'),calendar:document.getElementById('calendarView'),project:document.getElementById('projectView')};
+  const subjectBySlug=Object.fromEntries(SUBJECTS.map(s=>[s.slug,s]));
+  let calCursor=new Date(); calCursor=new Date(calCursor.getFullYear(),calCursor.getMonth(),1);
+  let editingEventId=null;
+
+  function esc(s){return escapeHTML(String(s??''));}
+  function isoDate(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
+  function parseISO(s){const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d);}
+  function fmtLong(s){return parseISO(s).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric'});}
+  async function getJSON(key, fallback){try{const raw=await storeGet(key);if(!raw)return fallback;const v=JSON.parse(raw);return v??fallback}catch(e){return fallback}}
+  async function setJSON(key,val){try{await storeSet(key,JSON.stringify(val));return true}catch(e){return false}}
+
+  const DEFAULT_WEEK={
+    '1':['anatomia-materno-infantil'],
+    '2':['recursos-terapeuticos'],
+    '3':['desenvolvimento-infantil'],
+    '4':['projeto-extensionista','saude-da-crianca'],
+    '5':['integralizacao-materno-infantil'],
+    '6':['fisioterapia-oncologica'],
+    '0':['saude-da-mulher']
+  };
+  const DAY_NAMES=[['0','Domingo'],['1','Segunda-feira'],['2','Terça-feira'],['3','Quarta-feira'],['4','Quinta-feira'],['5','Sexta-feira'],['6','Sábado']];
+
+  async function ensureWeek(){
+    const p=await getJSON('rotina:semana',null);
+    if(p&&Object.keys(p).length)return p;
+    await setJSON('rotina:semana',DEFAULT_WEEK);
+    return DEFAULT_WEEK;
+  }
+  window.ensureWeek = ensureWeek; // acessível pro bootApp, que fica fora desta IIFE
+  async function renderFullWeek(){
+    const plan=await ensureWeek();
+    const grid=document.getElementById('weekFullGrid');
+    grid.innerHTML=DAY_NAMES.map(([key,name])=>{
+      const slugs=plan[key]||[];
+      const today=String(new Date().getDay())===key;
+      const count=slugs.length;
+      return `<div class="week-col ${today?'today':''}">
+        <button type="button" class="week-col-head week-day-open" data-open-week-day="${key}" title="Abrir matéria deste dia">
+          <span>${name}</span><span class="week-day-arrow">↗</span>
+        </button>
+        <div class="week-col-body">${count?slugs.map(slug=>{const s=subjectBySlug[slug];if(!s)return '';return `<button class="week-class" data-week-subject="${slug}">${esc(s.name)}${(slug==='fisioterapia-oncologica'||slug==='saude-da-mulher')?'<span class="online">online</span>':''}</button>`}).join(''):'<div class="muted">sem aula</div>'}</div>
+      </div>`;
+    }).join('');
+    grid.querySelectorAll('[data-week-subject]').forEach(b=>b.addEventListener('click',()=>{switchSubject(b.dataset.weekSubject);setView('study');}));
+    grid.querySelectorAll('[data-open-week-day]').forEach(b=>b.addEventListener('click',()=>{
+      const key=b.dataset.openWeekDay;
+      const slugs=plan[key]||[];
+      if(slugs.length===1){ switchSubject(slugs[0]); setView('study'); }
+      else if(slugs.length>1){
+        // Dias com duas aulas continuam oferecendo escolha explícita entre as matérias.
+        const col=b.closest('.week-col');
+        col.classList.toggle('day-focus');
+        showToast('Escolha uma das matérias deste dia.');
+      }else{
+        showToast('Nenhuma matéria cadastrada neste dia.');
+      }
+    }));
+    renderWeekConfig(plan);
+  }
+  function renderWeekConfig(plan){
+    const panel=document.getElementById('weekFullConfigPanel');
+    panel.innerHTML=`<div class="week-config-note">Escolha em quais dias cada matéria aparece. As duas matérias online já ficam em sábado e domingo, como combinado.</div><div class="week-config-grid">${DAY_NAMES.map(([key,name])=>`<div class="day-box"><h4>${name}</h4>${SUBJECTS.map(s=>`<label><input type="checkbox" data-plan-day="${key}" data-plan-slug="${s.slug}" ${(plan[key]||[]).includes(s.slug)?'checked':''}> ${esc(s.code)} — ${esc(s.name)}</label>`).join('')}</div>`).join('')}</div><div class="week-config-save"><button class="btn-primary" id="saveFullWeek" type="button" style="flex:0">Salvar grade</button></div>`;
+    document.getElementById('saveFullWeek').addEventListener('click',async()=>{const next={};DAY_NAMES.forEach(([key])=>{next[key]=[...panel.querySelectorAll(`[data-plan-day="${key}"]:checked`)].map(x=>x.dataset.planSlug)});await setJSON('rotina:semana',next);panel.classList.remove('open');showToast('Grade semanal salva!');renderFullWeek();if(typeof renderWeek==='function')renderWeek();});
+  }
+  document.getElementById('weekFullConfig').addEventListener('click',()=>{const p=document.getElementById('weekFullConfigPanel');p.classList.toggle('open');});
+
+  async function getEvents(){return await getJSON('calendario:eventos',[])}
+  async function saveEvents(a){return await setJSON('calendario:eventos',a)}
+  function eventLabel(e){return `${e.type==='prova'?'Prova':e.type==='trabalho'?'Trabalho':e.type==='entrega'?'Entrega':'Outro'}${e.time?' · '+e.time:''}`}
+  async function renderCalendar(){
+    const y=calCursor.getFullYear(),m=calCursor.getMonth();
+    document.getElementById('calendarMonthTitle').textContent=calCursor.toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
+    const first=new Date(y,m,1), start=new Date(y,m,1-first.getDay()), events=await getEvents(), today=isoDate(new Date());
+    const cells=[]; for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const ds=isoDate(d);const ev=events.filter(e=>e.date===ds);const isToday=ds===today;cells.push(`<button type="button" class="cal-cell ${d.getMonth()!==m?'other':''} ${isToday?'today':''} ${ev.length?'has-events':''}" data-cal-date="${ds}"${isToday?' title="Hoje"':''}><span class="cal-num">${d.getDate()}</span><span class="cal-events">${ev.slice(0,3).map(e=>`<span class="cal-event" title="${esc(e.title)}">${esc(e.title)}</span>`).join('')}</span></button>`)}
+    document.getElementById('calendarGrid').innerHTML=cells.join('');
+    document.querySelectorAll('[data-cal-date]').forEach(b=>b.addEventListener('click',()=>{
+      const ds=b.dataset.calDate;
+      const dayEvents=events.filter(e=>e.date===ds).sort((a,b2)=>(a.time||'').localeCompare(b2.time||''));
+      if(dayEvents.length===1){ openEventForm(ds, dayEvents[0]); }
+      else if(dayEvents.length>1){ openEventForm(ds, dayEvents[0]); showToast('Esse dia tem mais de um evento — editando o primeiro. Use a lista "Próximos eventos" pra editar os outros.'); }
+      else{ openEventForm(ds); }
+    }));
+    renderUpcoming(events);
+  }
+  function renderUpcoming(events){
+    const today=isoDate(new Date()), future=events.filter(e=>e.date>=today).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).slice(0,8); const box=document.getElementById('upcomingEvents');
+    box.innerHTML=future.length?future.map(e=>`<div class="upcoming-item"><span class="upcoming-date">${fmtLong(e.date)}</span><span class="upcoming-name">${esc(e.title)}</span><span class="upcoming-type">${esc(eventLabel(e))}</span><button class="edit-btn" data-edit-event="${e.id}">editar</button><button class="del-btn" data-del-event="${e.id}">excluir</button></div>`).join(''):'<div class="muted">Nenhuma prova ou entrega cadastrada.</div>';
+    box.querySelectorAll('[data-edit-event]').forEach(b=>b.addEventListener('click',async()=>{
+      const ev=(await getEvents()).find(x=>String(x.id)===String(b.dataset.editEvent));
+      if(ev) openEventForm(ev.date, ev);
+    }));
+    box.querySelectorAll('[data-del-event]').forEach(b=>b.addEventListener('click',async()=>{if(!confirm('Excluir este evento?'))return;const a=(await getEvents()).filter(e=>String(e.id)!==String(b.dataset.delEvent));await saveEvents(a);renderCalendar();showToast('Evento excluído.')}));
+  }
+  function openEventForm(date, event){
+    editingEventId=event?event.id:null;
+    const f=document.getElementById('eventForm');f.classList.add('open');
+    document.getElementById('eventDate').value=event?(event.date||date||isoDate(new Date())):(date||isoDate(new Date()));
+    document.getElementById('eventTitle').value=event?(event.title||''):'';
+    document.getElementById('eventTime').value=event?(event.time||''):'';
+    document.getElementById('eventType').value=event?(event.type||'prova'):'prova';
+    document.getElementById('eventSubject').value=event?(event.subject||''):'';
+    document.getElementById('eventNote').value=event?(event.note||''):'';
+    document.getElementById('saveEvent').textContent=event?'Atualizar evento':'Salvar evento';
+    document.getElementById('eventTitle').focus();
+  }
+  document.getElementById('newEventBtn').addEventListener('click',()=>openEventForm(isoDate(new Date())));
+  document.getElementById('cancelEvent').addEventListener('click',()=>document.getElementById('eventForm').classList.remove('open'));
+  document.getElementById('prevMonth').addEventListener('click',()=>{calCursor.setMonth(calCursor.getMonth()-1);renderCalendar()});
+  document.getElementById('nextMonth').addEventListener('click',()=>{calCursor.setMonth(calCursor.getMonth()+1);renderCalendar()});
+  document.getElementById('todayMonth').addEventListener('click',()=>{const d=new Date();calCursor=new Date(d.getFullYear(),d.getMonth(),1);renderCalendar()});
+  document.getElementById('eventSubject').innerHTML='<option value="">Sem matéria</option>'+SUBJECTS.map(s=>`<option value="${s.slug}">${esc(s.name)}</option>`).join('');
+  document.getElementById('saveEvent').addEventListener('click',async()=>{const date=document.getElementById('eventDate').value,title=document.getElementById('eventTitle').value.trim();if(!date||!title){document.getElementById(!date?'eventDate':'eventTitle').focus();return}const e={id:editingEventId||Date.now(),date,title,type:document.getElementById('eventType').value,time:document.getElementById('eventTime').value,subject:document.getElementById('eventSubject').value,note:document.getElementById('eventNote').value.trim()};const a=await getEvents();const i=a.findIndex(x=>String(x.id)===String(e.id));const wasEdit=i>=0;if(i>=0)a[i]=e;else a.push(e);await saveEvents(a);editingEventId=null;document.getElementById('saveEvent').textContent='Salvar evento';document.getElementById('eventForm').classList.remove('open');renderCalendar();showToast(wasEdit?'Evento atualizado!':'Evento salvo!')});
+
+  async function loadProject(){
+    const p=await getJSON('projeto-extensionista',{name:'',description:'',deadline:'',notes:'',tasks:[]});
+    document.getElementById('projectName').value=p.name||'';document.getElementById('projectDescription').value=p.description||'';document.getElementById('projectDeadline').value=p.deadline||'';document.getElementById('projectNotes').value=p.notes||'';renderProjectTasks(p.tasks||[]);renderProjectMaterials();
+  }
+  async function getProject(){return await getJSON('projeto-extensionista',{name:'',description:'',deadline:'',notes:'',tasks:[]})}
+  async function saveProject(p){await setJSON('projeto-extensionista',p)}
+  function renderProjectTasks(tasks){const el=document.getElementById('projectTasks');el.innerHTML=tasks.length?tasks.map(t=>`<div class="project-field ${t.done?'done':''}"><input type="checkbox" data-task-check="${t.id}" ${t.done?'checked':''}><span>${esc(t.text)}</span><button class="del-btn" data-task-del="${t.id}">excluir</button></div>`).join(''):'<div class="muted">Nenhuma etapa adicionada ainda.</div>';el.querySelectorAll('[data-task-check]').forEach(b=>b.addEventListener('change',async()=>{const p=await getProject(),t=p.tasks.find(x=>String(x.id)===String(b.dataset.taskCheck));if(t)t.done=b.checked;await saveProject(p);renderProjectTasks(p.tasks)}));el.querySelectorAll('[data-task-del]').forEach(b=>b.addEventListener('click',async()=>{const p=await getProject();p.tasks=p.tasks.filter(x=>String(x.id)!==String(b.dataset.taskDel));await saveProject(p);renderProjectTasks(p.tasks)}));}
+  async function renderProjectMaterials(){const arr=await getMaterials('projeto-extensionista');const el=document.getElementById('projectMaterials');el.innerHTML=arr.length?arr.map(i=>`<div class="project-material"><span>${esc(i.titulo)}</span><span>${i.tipo}</span></div>`).join(''):'<div class="muted">Nenhum material anexado à matéria do projeto.</div>'}
+  document.getElementById('saveProjectInfo').addEventListener('click',async()=>{const p=await getProject();p.name=document.getElementById('projectName').value.trim();p.description=document.getElementById('projectDescription').value.trim();await saveProject(p);showToast('Informações do projeto salvas!')});
+  document.getElementById('saveProjectNotes').addEventListener('click',async()=>{const p=await getProject();p.notes=document.getElementById('projectNotes').value;await saveProject(p);showToast('Anotações salvas!')});
+  document.getElementById('addProjectTask').addEventListener('click',async()=>{const input=document.getElementById('projectTaskInput'),text=input.value.trim();if(!text)return;const p=await getProject();p.tasks.push({id:Date.now(),text,done:false});await saveProject(p);input.value='';renderProjectTasks(p.tasks)});
+  document.getElementById('projectTaskInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();document.getElementById('addProjectTask').click()}});
+  document.getElementById('createProjectEvent').addEventListener('click',async()=>{const date=document.getElementById('projectDeadline').value;if(!date){document.getElementById('projectDeadline').focus();return}const events=await getEvents();events.push({id:Date.now(),date,title:'Entrega — Projeto Extensionista',type:'entrega',time:'',subject:'projeto-extensionista',note:''});await saveEvents(events);showToast('Entrega adicionada ao calendário!');renderCalendar()});
+  document.getElementById('projectDeadline').addEventListener('change',async()=>{const p=await getProject();p.deadline=document.getElementById('projectDeadline').value;await saveProject(p)});
+
+  function setView(name){Object.entries(views).forEach(([k,v])=>v.classList.toggle('active',k===name));nav.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.view===name));if(name==='week')renderFullWeek();if(name==='calendar')renderCalendar();if(name==='project')loadProject();window.scrollTo({top:0,behavior:'smooth'});try{storeSet('ui:view',name)}catch(e){}}
+  nav.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
+
+  // Seed weekly defaults once, then keep V4.1's mini-week in sync.
+  ensureWeek().then(()=>{if(typeof renderWeek==='function')renderWeek()});
+  loadProject();
+  renderCalendar();
+  try{storeGet('ui:view').then(v=>{if(v&&views[v])setView(v)})}catch(e){}
+})();
+
+</script>
+</body>
+</html>
